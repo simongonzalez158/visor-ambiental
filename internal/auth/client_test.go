@@ -80,6 +80,9 @@ func TestRecoverPasswordSendsEmailAndRedirectTo(t *testing.T) {
 		if r.Method != http.MethodPost || r.URL.Path != "/auth/v1/recover" {
 			t.Errorf("unexpected request: %s %s", r.Method, r.URL.String())
 		}
+		if got := r.URL.Query().Get("redirect_to"); got != "https://visor.example.org/reset-password" {
+			t.Errorf("query redirect_to = %q", got)
+		}
 		if got := r.Header.Get("apikey"); got != "test-publishable-key" {
 			t.Errorf("apikey = %q", got)
 		}
@@ -103,6 +106,24 @@ func TestRecoverPasswordSendsEmailAndRedirectTo(t *testing.T) {
 	}
 	if err := client.RecoverPassword(context.Background(), "ana@example.org", "https://visor.example.org/reset-password"); err != nil {
 		t.Fatal(err)
+	}
+}
+
+func TestSignUpRecognizesExistingUserError(t *testing.T) {
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		w.WriteHeader(http.StatusConflict)
+		_, _ = w.Write([]byte(`{"code":"user_already_exists","message":"User already registered"}`))
+	}))
+	defer server.Close()
+
+	client, err := NewClient(server.URL, "test-publishable-key")
+	if err != nil {
+		t.Fatal(err)
+	}
+	_, err = client.SignUp(context.Background(), Registration{Email: "ana@example.org", Password: "Password123"})
+	if err != ErrUserAlreadyExists {
+		t.Fatalf("SignUp error = %v, want ErrUserAlreadyExists", err)
 	}
 }
 

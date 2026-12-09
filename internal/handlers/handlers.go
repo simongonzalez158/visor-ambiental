@@ -37,6 +37,9 @@ func New(pool *pgxpool.Pool, authClient *auth.Client, sessions *middleware.Sessi
 
 func (h *Handler) Register(mux *http.ServeMux) {
 	mux.HandleFunc("GET /", h.home)
+	mux.HandleFunc("GET /api/capas/salta", h.saltaLayer)
+	mux.HandleFunc("GET /api/capas/ecorregiones", h.ecoregionsLayer)
+	mux.HandleFunc("GET /api/puntos", h.pointsLayer)
 	mux.HandleFunc("GET /health", h.health)
 	mux.HandleFunc("GET /login", h.loginPage)
 	mux.HandleFunc("POST /login", h.login)
@@ -59,66 +62,84 @@ func (h *Handler) LoadUser(next http.Handler) http.Handler {
 }
 
 func (h *Handler) home(w http.ResponseWriter, r *http.Request) {
-	data := templates.HomeData{
-		DatabaseConnected: true,
-		Categories:        make([]templates.Category, 0),
-		Ecoregions:        make([]templates.Ecoregion, 0),
+	data := templates.MapPageData{
+		Categories: make([]templates.MapCategory, 0),
+		Ecoregions: make([]templates.MapEcoregion, 0),
 	}
 	rows, err := h.pool.Query(r.Context(), `
-		SELECT nombre, COALESCE(descripcion, '')
-		FROM public.categorias
-		ORDER BY id`)
+		SELECT c.nombre, s.id,
+		       COALESCE(s.nombre, ''),
+		       CASE WHEN s.color_hex ~ '^#[[:xdigit:]]{6}$' THEN s.color_hex ELSE '#10B981' END
+		FROM public.categorias c
+		LEFT JOIN public.subcategorias s ON s.categoria_id = c.id
+		WHERE c.nombre IN ('Biota', 'Clima y meteorología', 'Geografía Física', 'Hidrografía')
+		ORDER BY c.id, s.id`)
 	if err != nil {
-		log.Printf("load categories: %v", err)
-		http.Error(w, "No se pudieron cargar las categorías", http.StatusInternalServerError)
+		log.Printf("load map categories: %v", err)
+		http.Error(w, "No se pudieron cargar las categorías del mapa", http.StatusInternalServerError)
 		return
 	}
+	categoriesByName := make(map[string]int)
 	for rows.Next() {
-		var category templates.Category
-		if err := rows.Scan(&category.Name, &category.Description); err != nil {
+		var name, subcategoryName, color string
+		var subcategoryID *int
+		if err := rows.Scan(&name, &subcategoryID, &subcategoryName, &color); err != nil {
 			rows.Close()
-			log.Printf("read category: %v", err)
-			http.Error(w, "No se pudieron leer las categorías", http.StatusInternalServerError)
+			log.Printf("read map category: %v", err)
+			http.Error(w, "No se pudieron leer las categorías del mapa", http.StatusInternalServerError)
 			return
 		}
-		data.Categories = append(data.Categories, category)
+		categoryIndex, exists := categoriesByName[name]
+		if !exists {
+			categoryIndex = len(data.Categories)
+			categoriesByName[name] = categoryIndex
+			data.Categories = append(data.Categories, templates.MapCategory{Name: name, Subcategories: make([]templates.MapSubcategory, 0)})
+		}
+		if subcategoryID != nil {
+			data.Categories[categoryIndex].Subcategories = append(data.Categories[categoryIndex].Subcategories, templates.MapSubcategory{
+				ID: *subcategoryID, Name: subcategoryName, Color: color,
+			})
+		}
 	}
 	if err := rows.Err(); err != nil {
 		rows.Close()
-		log.Printf("iterate categories: %v", err)
-		http.Error(w, "No se pudieron leer las categorías", http.StatusInternalServerError)
+		log.Printf("iterate map categories: %v", err)
+		http.Error(w, "No se pudieron leer las categorías del mapa", http.StatusInternalServerError)
 		return
 	}
 	rows.Close()
 
 	rows, err = h.pool.Query(r.Context(), `
-		SELECT COALESCE(source_id, id::text), nombre, hectareas::float8
+		SELECT id, nombre, COALESCE(source_id, id::text)
 		FROM public.ecorregiones
 		ORDER BY id`)
 	if err != nil {
-		log.Printf("load ecoregions: %v", err)
-		http.Error(w, "No se pudieron cargar las ecorregiones", http.StatusInternalServerError)
+		log.Printf("load map ecoregions: %v", err)
+		http.Error(w, "No se pudieron cargar las ecorregiones del mapa", http.StatusInternalServerError)
 		return
 	}
 	for rows.Next() {
-		var ecoregion templates.Ecoregion
-		if err := rows.Scan(&ecoregion.ID, &ecoregion.Name, &ecoregion.Hectareas); err != nil {
+		var ecoregion templates.MapEcoregion
+		if err := rows.Scan(&ecoregion.ID, &ecoregion.Name, &ecoregion.SourceID); err != nil {
 			rows.Close()
-			log.Printf("read ecoregion: %v", err)
-			http.Error(w, "No se pudieron leer las ecorregiones", http.StatusInternalServerError)
+			log.Printf("read map ecoregion: %v", err)
+			http.Error(w, "No se pudieron leer las ecorregiones del mapa", http.StatusInternalServerError)
 			return
 		}
 		data.Ecoregions = append(data.Ecoregions, ecoregion)
 	}
 	if err := rows.Err(); err != nil {
 		rows.Close()
-		log.Printf("iterate ecoregions: %v", err)
-		http.Error(w, "No se pudieron leer las ecorregiones", http.StatusInternalServerError)
+		log.Printf("iterate map ecoregions: %v", err)
+		http.Error(w, "No se pudieron leer las ecorregiones del mapa", http.StatusInternalServerError)
 		return
 	}
 	rows.Close()
 
-	h.render(w, r, "Inicio", templates.HomeContent(data))
+	if user, ok := middleware.CurrentUser(r.Context()); ok {
+		data.SignedIn = user.Profile.Estado == "HABILITADO"
+	}
+	h.render(w, r, "Mapa ambiental de Salta", templates.MapPage(data))
 }
 
 func (h *Handler) health(w http.ResponseWriter, r *http.Request) {
@@ -267,9 +288,30 @@ func (h *Handler) register(w http.ResponseWriter, r *http.Request) {
 		h.renderRegisterError(w, r, data)
 		return
 	}
+	var emailExists bool
+	if err := h.pool.QueryRow(r.Context(), `
+		SELECT EXISTS (
+			SELECT 1
+			FROM public.perfiles
+			WHERE lower(email) = lower($1)
+		)`, registration.Email).Scan(&emailExists); err != nil {
+		log.Printf("check registration email: %v", err)
+		http.Error(w, "No se pudo verificar el email", http.StatusInternalServerError)
+		return
+	}
+	if emailExists {
+		data.Errors["email"] = "Ya existe una cuenta asociada a este email."
+		h.renderRegisterError(w, r, data)
+		return
+	}
 
 	user, err := h.auth.SignUp(r.Context(), registration)
 	if err != nil {
+		if errors.Is(err, auth.ErrUserAlreadyExists) {
+			data.Errors["email"] = "Ya existe una cuenta asociada a este email."
+			h.renderRegisterError(w, r, data)
+			return
+		}
 		log.Printf("Supabase sign up failed: %v", err)
 		data.Message = "No se pudo crear la cuenta. Verifica los datos e inténtalo nuevamente."
 		data.Errors["email"] = "No se pudo registrar este email."

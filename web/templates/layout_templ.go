@@ -45,7 +45,7 @@ func Layout(nav NavData, title string, content templ.Component) templ.Component 
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 2, " | Visor Ambiental</title><script src=\"https://cdn.tailwindcss.com\"></script><script src=\"https://unpkg.com/htmx.org@2.0.4\"></script></head><body class=\"min-h-screen bg-slate-50 text-slate-900\"><nav class=\"border-b border-slate-200 bg-white\"><div class=\"mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-6 py-4\"><a class=\"font-bold tracking-tight text-emerald-800\" href=\"/\">Visor Ambiental</a><div class=\"flex flex-wrap items-center gap-4 text-sm\"><a class=\"hover:text-emerald-700\" href=\"/\">Inicio / Mapa</a> ")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 2, " | Visor Ambiental</title><script>\n\t\t\t\tif (window.location.pathname === \"/\" && window.location.hash.includes(\"type=recovery\")) {\n\t\t\t\t\twindow.location.replace(\"/reset-password\" + window.location.hash);\n\t\t\t\t}\n\t\t\t</script><script src=\"https://cdn.tailwindcss.com\"></script><script src=\"https://unpkg.com/htmx.org@2.0.4\"></script></head><body class=\"min-h-screen bg-slate-50 text-slate-900\"><nav class=\"border-b border-slate-200 bg-white\"><div class=\"mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-6 py-4\"><a class=\"font-bold tracking-tight text-emerald-800\" href=\"/\">Visor Ambiental</a><div class=\"flex flex-wrap items-center gap-4 text-sm\"><a class=\"hover:text-emerald-700\" href=\"/\">Inicio / Mapa</a> ")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
@@ -67,7 +67,7 @@ func Layout(nav NavData, title string, content templ.Component) templ.Component 
 			var templ_7745c5c3_Var3 string
 			templ_7745c5c3_Var3, templ_7745c5c3_Err = templ.JoinStringErrs(nav.Name)
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `web/templates/layout.templ`, Line: 30, Col: 46}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `web/templates/layout.templ`, Line: 35, Col: 46}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var3))
 			if templ_7745c5c3_Err != nil {

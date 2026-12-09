@@ -1,0 +1,350 @@
+package templates
+
+import "strconv"
+
+type MapSubcategory struct {
+	ID    int
+	Name  string
+	Color string
+}
+
+type MapCategory struct {
+	Name          string
+	Subcategories []MapSubcategory
+}
+
+type MapEcoregion struct {
+	ID       int
+	Name     string
+	SourceID string
+}
+
+type MapPageData struct {
+	Categories []MapCategory
+	Ecoregions []MapEcoregion
+	SignedIn   bool
+}
+
+templ MapPage(data MapPageData) {
+	<link href="https://unpkg.com/maplibre-gl@5.6.2/dist/maplibre-gl.css" rel="stylesheet"/>
+	<script src="https://unpkg.com/maplibre-gl@5.6.2/dist/maplibre-gl.js" defer></script>
+	<div id="map-page" data-signed-in={ strconv.FormatBool(data.SignedIn) } class="relative left-1/2 -translate-x-1/2 -my-10 w-screen overflow-hidden bg-slate-200">
+		<div id="map" class="h-full w-full"></div>
+		<aside id="layer-panel" class="absolute bottom-4 left-4 top-4 z-10 flex w-[min(22rem,calc(100vw-2rem))] flex-col overflow-hidden rounded-xl border border-slate-200 bg-white/95 shadow-xl backdrop-blur transition-transform">
+			<div class="flex items-start justify-between border-b border-slate-200 p-4">
+				<div>
+					<p class="text-xs font-semibold uppercase tracking-widest text-emerald-700">Visor Ambiental</p>
+					<h1 class="mt-1 text-lg font-bold">Salta</h1>
+				</div>
+				<button id="panel-toggle" type="button" class="rounded-md border border-slate-300 px-2 py-1 text-sm hover:bg-slate-100" aria-label="Contraer panel">‹</button>
+			</div>
+			<div class="space-y-5 overflow-y-auto p-4">
+				<section>
+					<label for="basemap" class="mb-1 block text-sm font-semibold">Mapa base</label>
+					<select id="basemap" class="w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm">
+						<option value="argenmap">Argenmap (IGN)</option>
+						<option value="gris">Argenmap Gris (IGN)</option>
+					</select>
+				</section>
+				<label class="flex items-center gap-2 text-sm">
+					<input id="salta-toggle" type="checkbox" checked class="rounded border-slate-300 text-emerald-700"/>
+					Límite Provincial de Salta
+				</label>
+				<section>
+					<label for="map-search" class="mb-1 block text-sm font-semibold">Buscar puntos</label>
+					<div class="flex gap-2">
+						<input id="map-search" type="search" placeholder="Título o descripción" class="min-w-0 flex-1 rounded-md border border-slate-300 px-3 py-2 text-sm"/>
+						if data.SignedIn {
+							<a href="/puntos/nuevo" class="shrink-0 rounded-md bg-emerald-700 px-3 py-2 text-sm font-semibold text-white hover:bg-emerald-800">+ Nuevo Punto</a>
+						} else {
+							<a href="/login" class="shrink-0 rounded-md bg-emerald-700 px-3 py-2 text-sm font-semibold text-white hover:bg-emerald-800">+ Nuevo Punto</a>
+						}
+					</div>
+					if data.SignedIn {
+						<label class="mt-2 flex items-center gap-2 text-xs text-slate-600">
+							<input id="my-points-toggle" type="checkbox" class="rounded border-slate-300"/>
+							Incluir mis puntos pendientes
+						</label>
+					}
+				</section>
+				<section>
+					<h2 class="mb-2 text-sm font-semibold">Subcategorías</h2>
+					<div class="space-y-1">
+						for _, category := range data.Categories {
+							<details open class="rounded-md border border-slate-200">
+								<summary class="flex cursor-pointer list-none items-center gap-2 px-3 py-2 text-sm font-medium hover:bg-slate-50">
+									<input type="checkbox" checked class="category-toggle rounded border-slate-300" data-category-name={ category.Name } aria-label={ "Seleccionar todas: " + category.Name }/>
+									<span>{ category.Name }</span>
+								</summary>
+								<div class="space-y-2 border-t border-slate-100 px-3 py-2">
+									for _, subcategory := range category.Subcategories {
+										<label class="flex items-center gap-2 text-sm text-slate-700">
+											<input type="checkbox" checked class="subcategory-filter rounded border-slate-300" value={ strconv.Itoa(subcategory.ID) } data-category-name={ category.Name }/>
+											<span class="h-2.5 w-2.5 shrink-0 rounded-full" style={ "background-color: " + subcategory.Color }></span>
+											<span>{ subcategory.Name }</span>
+										</label>
+									}
+								</div>
+							</details>
+						}
+					</div>
+				</section>
+				<section>
+					<h2 class="mb-2 text-sm font-semibold">Ecorregiones</h2>
+					<div class="space-y-2">
+						for _, ecoregion := range data.Ecoregions {
+							<label class="flex items-center gap-2 text-sm text-slate-700">
+								<input type="checkbox" checked class="ecoregion-filter rounded border-slate-300" value={ strconv.Itoa(ecoregion.ID) } data-source-id={ ecoregion.SourceID }/>
+								<span class="h-2.5 w-2.5 shrink-0 rounded-full" data-region-color={ ecoregion.SourceID }></span>
+								<span>{ ecoregion.Name }</span>
+							</label>
+						}
+					</div>
+				</section>
+				<p id="map-status" role="status" class="text-xs text-slate-500">Cargando capas…</p>
+			</div>
+		</aside>
+		<button id="panel-expand" type="button" class="absolute left-4 top-4 z-10 hidden rounded-md bg-white px-3 py-2 text-sm font-semibold shadow-lg" aria-label="Expandir panel">Capas ›</button>
+	</div>
+	<style>
+		#map { width: 100%; height: 100%; }
+		.maplibregl-popup-content { max-width: 340px; border-radius: 0.75rem; padding: 14px; }
+		.maplibregl-popup-close-button { font-size: 20px; padding: 4px 8px; }
+	</style>
+	<script>
+		window.addEventListener('DOMContentLoaded', () => {
+			const page = document.getElementById('map-page');
+			const panel = document.getElementById('layer-panel');
+			const status = document.getElementById('map-status');
+			if (typeof maplibregl === 'undefined') {
+				console.error('MapLibre GL JS no está disponible.');
+				status.textContent = 'No se pudo cargar la librería del mapa.';
+				return;
+			}
+			const regionColors = {
+				'altos-andes': '#64748B',
+				'puna': '#8B5CF6',
+				'yungas': '#16A34A',
+				'chaco-seco': '#F59E0B',
+				'monte-de-sierras-y-bolsones': '#EA580C'
+			};
+			document.querySelectorAll('[data-region-color]').forEach((element) => {
+				element.style.backgroundColor = regionColors[element.dataset.regionColor] || '#64748B';
+			});
+
+			const resizeMap = () => {
+				const navigation = document.querySelector('body > nav');
+				page.style.height = `${window.innerHeight - (navigation?.offsetHeight || 0)}px`;
+			};
+			resizeMap();
+
+			const map = new maplibregl.Map({
+				container: 'map',
+				center: [-65.41, -24.79],
+				zoom: 6.5,
+				attributionControl: true,
+				style: {
+					version: 8,
+					sources: {
+						'ign-argenmap': {
+							type: 'raster',
+							tiles: ['https://wms.ign.gob.ar/geoserver/gwc/service/tms/1.0.0/capabaseargenmap@EPSG%3A3857@png/{z}/{x}/{y}.png'],
+							tileSize: 256,
+							scheme: 'tms',
+							attribution: 'IGN Argentina - Argenmap'
+						},
+						'ign-gris': {
+							type: 'raster',
+							tiles: ['https://wms.ign.gob.ar/geoserver/gwc/service/tms/1.0.0/mapabase_gris@EPSG%3A3857@png/{z}/{x}/{y}.png'],
+							tileSize: 256,
+							scheme: 'tms',
+							attribution: 'IGN Argentina - Argenmap Gris'
+						}
+					},
+					layers: [
+						{id: 'base-argenmap', type: 'raster', source: 'ign-argenmap', layout: {visibility: 'visible'}},
+						{id: 'base-gris', type: 'raster', source: 'ign-gris', layout: {visibility: 'none'}}
+					]
+				}
+			});
+			const resizeAndRedraw = () => {
+				resizeMap();
+				map.resize();
+			};
+			resizeAndRedraw();
+			window.addEventListener('resize', resizeAndRedraw);
+			map.addControl(new maplibregl.NavigationControl(), 'top-right');
+			map.addControl(new maplibregl.ScaleControl({unit: 'metric'}));
+
+			const escapeHTML = (value) => String(value ?? '').replace(/[&<>"']/g, (character) => ({
+				'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+			}[character]));
+			const safeWebURL = (value) => {
+				try {
+					const url = new URL(value);
+					return url.protocol === 'http:' || url.protocol === 'https:' ? url.href : '';
+				} catch {
+					return '';
+				}
+			};
+
+			map.on('load', () => {
+				map.resize();
+				map.addSource('salta-boundary', {type: 'geojson', data: '/api/capas/salta'});
+				map.addLayer({
+					id: 'salta-fill', type: 'fill', source: 'salta-boundary',
+					paint: {'fill-color': '#047857', 'fill-opacity': 0.05}
+				});
+				map.addLayer({
+					id: 'salta-outline', type: 'line', source: 'salta-boundary',
+					paint: {'line-color': '#047857', 'line-width': 3, 'line-opacity': 0.9}
+				});
+
+				map.addSource('ecoregions', {type: 'geojson', data: '/api/capas/ecorregiones'});
+				map.addLayer({
+					id: 'ecoregions-fill', type: 'fill', source: 'ecoregions',
+					paint: {
+						'fill-color': ['match', ['get', 'source_id'],
+							'altos-andes', regionColors['altos-andes'],
+							'puna', regionColors.puna,
+							'yungas', regionColors.yungas,
+							'chaco-seco', regionColors['chaco-seco'],
+							'monte-de-sierras-y-bolsones', regionColors['monte-de-sierras-y-bolsones'],
+							'#94A3B8'],
+						'fill-opacity': 0.22
+					}
+				});
+				map.addLayer({
+					id: 'ecoregions-outline', type: 'line', source: 'ecoregions',
+					paint: {'line-color': '#334155', 'line-width': 1, 'line-opacity': 0.55}
+				});
+				map.addSource('environmental-points', {type: 'geojson', data: '/api/puntos'});
+				map.addLayer({
+					id: 'environmental-points', type: 'circle', source: 'environmental-points',
+					paint: {
+						'circle-radius': ['interpolate', ['linear'], ['zoom'], 5, 4, 10, 7, 14, 10],
+						'circle-color': ['get', 'color_hex'],
+						'circle-stroke-color': '#fff',
+						'circle-stroke-width': 1.5,
+						'circle-opacity': 0.9
+					}
+				});
+
+				map.on('click', 'ecoregions-fill', (event) => {
+					const feature = event.features?.[0];
+					if (!feature) return;
+					const properties = feature.properties;
+					const hectares = Number(properties.hectareas);
+					const area = Number.isFinite(hectares) ? `${hectares.toLocaleString('es-AR')} ha` : 'Sin dato de superficie';
+					new maplibregl.Popup()
+						.setLngLat(event.lngLat)
+						.setHTML(`<strong>${escapeHTML(properties.nombre)}</strong><p class="mt-1 text-sm text-slate-600">${area}</p>`)
+						.addTo(map);
+				});
+				map.on('click', 'environmental-points', (event) => {
+					const feature = event.features?.[0];
+					if (!feature) return;
+					const properties = feature.properties;
+					const id = encodeURIComponent(properties.id);
+					const color = /^#[\da-f]{6}$/i.test(properties.color_hex) ? properties.color_hex : '#10B981';
+					const web = safeWebURL(properties.web);
+					const website = web ? `<a class="text-emerald-700 underline" href="${escapeHTML(web)}" target="_blank" rel="noopener noreferrer">Abrir sitio web</a>` : '';
+					const altitude = properties.altura !== null && properties.altura !== '' ? `<p><strong>Altura:</strong> ${escapeHTML(properties.altura)} m</p>` : '';
+					const source = properties.fuente ? `<p><strong>Fuente:</strong> ${escapeHTML(properties.fuente)}</p>` : '';
+					const popup = `
+						<article class="space-y-2 text-sm">
+							<h2 class="pr-5 text-base font-bold">${escapeHTML(properties.titulo)}</h2>
+							<p><span class="rounded-full px-2 py-1 text-xs font-semibold text-white" style="background:${color}">${escapeHTML(properties.categoria_nombre)} · ${escapeHTML(properties.subcategoria_nombre)}</span></p>
+							<p><strong>Ecorregión:</strong> ${escapeHTML(properties.ecoregion_nombre)}</p>
+							<p class="whitespace-pre-line">${escapeHTML(properties.descripcion)}</p>
+							${altitude}${source}${website}
+							<div class="flex gap-3 border-t border-slate-200 pt-2">
+								<a class="font-semibold text-emerald-700 underline" href="/puntos/${id}">Ver detalle</a>
+								<a class="font-semibold text-red-700 underline" href="/puntos/${id}/denunciar">Denunciar</a>
+							</div>
+						</article>`;
+					new maplibregl.Popup({maxWidth: '360px'})
+						.setLngLat(event.lngLat)
+						.setHTML(popup)
+						.addTo(map);
+				});
+				map.on('mouseenter', 'ecoregions-fill', () => { map.getCanvas().style.cursor = 'pointer'; });
+				map.on('mouseleave', 'ecoregions-fill', () => { map.getCanvas().style.cursor = ''; });
+				map.on('mouseenter', 'environmental-points', () => { map.getCanvas().style.cursor = 'pointer'; });
+				map.on('mouseleave', 'environmental-points', () => { map.getCanvas().style.cursor = ''; });
+
+				const selectedValues = (selector) => [...document.querySelectorAll(`${selector}:checked`)].map((input) => input.value);
+				const updateFilters = async () => {
+					const ecoregions = selectedValues('.ecoregion-filter').map(Number);
+					const expression = ['in', ['get', 'id'], ['literal', ecoregions]];
+					map.setFilter('ecoregions-fill', expression);
+					map.setFilter('ecoregions-outline', expression);
+					const url = new URL('/api/puntos', window.location.origin);
+					selectedValues('.subcategory-filter').forEach((id) => url.searchParams.append('subcategoria_id', id));
+					selectedValues('.ecoregion-filter').forEach((id) => url.searchParams.append('ecorregion_id', id));
+					const query = document.getElementById('map-search').value.trim();
+					if (query) url.searchParams.set('q', query);
+					if (page.dataset.signedIn === 'true' && document.getElementById('my-points-toggle')?.checked) {
+						url.searchParams.set('mis_puntos', '1');
+					}
+					status.textContent = 'Actualizando puntos…';
+					try {
+						const response = await fetch(url);
+						if (!response.ok) throw new Error(`HTTP ${response.status}`);
+						map.getSource('environmental-points').setData(await response.json());
+						status.textContent = 'Capas actualizadas';
+					} catch (error) {
+						console.error('No se pudieron actualizar los puntos del mapa', error);
+						status.textContent = 'No se pudieron cargar los puntos.';
+					}
+				};
+				document.querySelectorAll('.subcategory-filter, .ecoregion-filter').forEach((input) => {
+					input.addEventListener('change', updateFilters);
+				});
+				document.querySelectorAll('.category-toggle').forEach((toggle) => {
+					toggle.addEventListener('change', () => {
+						document.querySelectorAll(`.subcategory-filter[data-category-name="${CSS.escape(toggle.dataset.categoryName)}"]`)
+							.forEach((input) => { input.checked = toggle.checked; });
+						updateFilters();
+					});
+				});
+				document.querySelectorAll('.subcategory-filter').forEach((input) => {
+					input.addEventListener('change', () => {
+						const category = input.dataset.categoryName;
+						const boxes = [...document.querySelectorAll(`.subcategory-filter[data-category-name="${CSS.escape(category)}"]`)];
+						const toggle = [...document.querySelectorAll('.category-toggle')].find((item) => item.dataset.categoryName === category);
+						if (toggle) toggle.checked = boxes.length > 0 && boxes.every((box) => box.checked);
+					});
+				});
+				document.getElementById('salta-toggle').addEventListener('change', (event) => {
+					const visibility = event.target.checked ? 'visible' : 'none';
+					map.setLayoutProperty('salta-fill', 'visibility', visibility);
+					map.setLayoutProperty('salta-outline', 'visibility', visibility);
+				});
+				document.getElementById('basemap').addEventListener('change', (event) => {
+					const grayscale = event.target.value === 'gris';
+					map.setLayoutProperty('base-argenmap', 'visibility', grayscale ? 'none' : 'visible');
+					map.setLayoutProperty('base-gris', 'visibility', grayscale ? 'visible' : 'none');
+				});
+				document.getElementById('map-search').addEventListener('input', (() => {
+					let timeout;
+					return () => {
+						window.clearTimeout(timeout);
+						timeout = window.setTimeout(updateFilters, 300);
+					};
+				})());
+				document.getElementById('my-points-toggle')?.addEventListener('change', updateFilters);
+				updateFilters();
+			});
+
+			document.getElementById('panel-toggle').addEventListener('click', () => {
+				panel.classList.add('-translate-x-[calc(100%+1rem)]');
+				document.getElementById('panel-expand').classList.remove('hidden');
+			});
+			document.getElementById('panel-expand').addEventListener('click', () => {
+				panel.classList.remove('-translate-x-[calc(100%+1rem)]');
+				document.getElementById('panel-expand').classList.add('hidden');
+			});
+		});
+	</script>
+}

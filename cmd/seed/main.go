@@ -23,6 +23,29 @@ type feature struct {
 	Properties map[string]any  `json:"properties"`
 }
 
+type subcategorySeed struct {
+	category string
+	name     string
+	color    string
+}
+
+var subcategories = []subcategorySeed{
+	{"Biota", "Flora", "#16A34A"},
+	{"Biota", "Fauna", "#F97316"},
+	{"Biota", "Hongos", "#A855F7"},
+	{"Biota", "Biodiversidad", "#22C55E"},
+	{"Clima y meteorología", "Temperatura", "#EF4444"},
+	{"Clima y meteorología", "Precipitaciones", "#3B82F6"},
+	{"Clima y meteorología", "Vientos", "#06B6D4"},
+	{"Geografía Física", "Geología", "#92400E"},
+	{"Geografía Física", "Geomorfología", "#D97706"},
+	{"Geografía Física", "Suelos", "#A16207"},
+	{"Geografía Física", "Relieve", "#CA8A04"},
+	{"Hidrografía", "Ríos y arroyos", "#0284C7"},
+	{"Hidrografía", "Lagos y lagunas", "#0EA5E9"},
+	{"Hidrografía", "Humedales", "#14B8A6"},
+}
+
 func main() {
 	if err := run(); err != nil {
 		log.Fatal(err)
@@ -117,6 +140,28 @@ func run() error {
 			return fmt.Errorf("insert ecoregion %q: %w", sourceID, err)
 		}
 		log.Printf("Ecoregion %q: %d inserted", sourceID, tag.RowsAffected())
+	}
+
+	for _, category := range []string{"Biota", "Clima y meteorología", "Geografía Física", "Hidrografía"} {
+		if _, err := tx.Exec(ctx, `
+			INSERT INTO public.categorias (nombre)
+			VALUES ($1)
+			ON CONFLICT (nombre) DO NOTHING`, category); err != nil {
+			return fmt.Errorf("ensure category %q: %w", category, err)
+		}
+	}
+	for _, subcategory := range subcategories {
+		tag, err := tx.Exec(ctx, `
+			INSERT INTO public.subcategorias (categoria_id, nombre, color_hex)
+			SELECT id, $2, $3
+			FROM public.categorias
+			WHERE nombre = $1
+			ON CONFLICT (categoria_id, nombre) DO NOTHING`,
+			subcategory.category, subcategory.name, subcategory.color)
+		if err != nil {
+			return fmt.Errorf("insert subcategory %q: %w", subcategory.name, err)
+		}
+		log.Printf("Subcategory %q (%s): %d inserted", subcategory.name, subcategory.category, tag.RowsAffected())
 	}
 
 	if err := tx.Commit(ctx); err != nil {

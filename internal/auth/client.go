@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"io"
 	"net/http"
@@ -14,6 +15,8 @@ import (
 
 const responseLimit = 1 << 20
 
+var ErrUserAlreadyExists = errors.New("Supabase Auth user already exists")
+
 type Client struct {
 	baseURL    string
 	apiKey     string
@@ -23,10 +26,17 @@ type Client struct {
 type APIError struct {
 	StatusCode int
 	Endpoint   string
+	Code       string
+	Message    string
 }
 
 func (e *APIError) Error() string {
 	return fmt.Sprintf("Supabase Auth %s returned HTTP %d", e.Endpoint, e.StatusCode)
+}
+
+func (e *APIError) Is(target error) bool {
+	return target == ErrUserAlreadyExists &&
+		(e.Code == "user_already_exists" || strings.EqualFold(e.Message, "User already registered"))
 }
 
 type Registration struct {
@@ -91,6 +101,9 @@ func (c *Client) SignUp(ctx context.Context, registration Registration) (User, e
 		NestedUser *User `json:"user"`
 	}
 	if err := c.do(ctx, http.MethodPost, "/signup", "", payload, &response); err != nil {
+		if errors.Is(err, ErrUserAlreadyExists) {
+			return User{}, ErrUserAlreadyExists
+		}
 		return User{}, err
 	}
 	if response.NestedUser != nil {
@@ -124,7 +137,7 @@ func (c *Client) RecoverPassword(ctx context.Context, email, redirectTo string) 
 		Email      string `json:"email"`
 		RedirectTo string `json:"redirect_to"`
 	}{Email: email, RedirectTo: redirectTo}
-	return c.do(ctx, http.MethodPost, "/recover", "", payload, nil)
+	return c.do(ctx, http.MethodPost, "/recover?redirect_to="+url.QueryEscape(redirectTo), "", payload, nil)
 }
 
 func (c *Client) GetUser(ctx context.Context, accessToken string) (User, error) {
@@ -171,7 +184,33 @@ func (c *Client) do(ctx context.Context, method, path, accessToken string, paylo
 	}
 	defer response.Body.Close()
 	if response.StatusCode < http.StatusOK || response.StatusCode >= http.StatusMultipleChoices {
-		return &APIError{StatusCode: response.StatusCode, Endpoint: path}
+		var details struct {
+			Code             string `json:"code"`
+			ErrorCode        string `json:"error_code"`
+			Error            string `json:"error"`
+			Message          string `json:"message"`
+			ErrorDescription string `json:"error_description"`
+			Msg              string `json:"msg"`
+		}
+		_ = json.NewDecoder(io.LimitReader(response.Body, responseLimit)).Decode(&details)
+		if details.Code == "" {
+			details.Code = details.ErrorCode
+		}
+		if details.Message == "" {
+			details.Message = details.Msg
+		}
+		if details.Message == "" {
+			details.Message = details.Error
+		}
+		if details.Message == "" {
+			details.Message = details.ErrorDescription
+		}
+		return &APIError{
+			StatusCode: response.StatusCode,
+			Endpoint:   path,
+			Code:       details.Code,
+			Message:    details.Message,
+		}
 	}
 	if result == nil || response.StatusCode == http.StatusNoContent {
 		return nil
