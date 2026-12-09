@@ -30,20 +30,20 @@ type subcategorySeed struct {
 }
 
 var subcategories = []subcategorySeed{
-	{"Biota", "Flora", "#16A34A"},
-	{"Biota", "Fauna", "#F97316"},
-	{"Biota", "Hongos", "#A855F7"},
-	{"Biota", "Biodiversidad", "#22C55E"},
-	{"Clima y meteorología", "Temperatura", "#EF4444"},
-	{"Clima y meteorología", "Precipitaciones", "#3B82F6"},
-	{"Clima y meteorología", "Vientos", "#06B6D4"},
-	{"Geografía Física", "Geología", "#92400E"},
-	{"Geografía Física", "Geomorfología", "#D97706"},
-	{"Geografía Física", "Suelos", "#A16207"},
-	{"Geografía Física", "Relieve", "#CA8A04"},
-	{"Hidrografía", "Ríos y arroyos", "#0284C7"},
-	{"Hidrografía", "Lagos y lagunas", "#0EA5E9"},
-	{"Hidrografía", "Humedales", "#14B8A6"},
+	{"Biota", "Hongos", "#8E44AD"},
+	{"Biota", "Invertebrados", "#E67E22"},
+	{"Biota", "Plantas", "#27AE60"},
+	{"Biota", "Protistas", "#16A085"},
+	{"Biota", "Vertebrados", "#C0392B"},
+	{"Clima y meteorología", "Estaciones meteorológicas", "#B7791F"},
+	{"Geografía Física", "Degradación de tierras y desertificación", "#A93226"},
+	{"Geografía Física", "Edafología", "#795548"},
+	{"Geografía Física", "Geología", "#5D6D7E"},
+	{"Geografía Física", "Geomorfología", "#D35400"},
+	{"Geografía Física", "Glaciología", "#2980B9"},
+	{"Geografía Física", "Vulcanismo y Sismicidad", "#7F1D1D"},
+	{"Hidrografía", "Aguas Continentales", "#1F77B4"},
+	{"Hidrografía", "Aguas Subterráneas", "#00A6A6"},
 }
 
 func main() {

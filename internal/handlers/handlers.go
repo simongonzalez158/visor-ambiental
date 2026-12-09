@@ -71,9 +71,10 @@ func (h *Handler) home(w http.ResponseWriter, r *http.Request) {
 		       COALESCE(s.nombre, ''),
 		       CASE WHEN s.color_hex ~ '^#[[:xdigit:]]{6}$' THEN s.color_hex ELSE '#10B981' END
 		FROM public.categorias c
-		LEFT JOIN public.subcategorias s ON s.categoria_id = c.id
+		LEFT JOIN public.subcategorias s
+		  ON s.categoria_id = c.id AND s.nombre = ANY($1::text[])
 		WHERE c.nombre IN ('Biota', 'Clima y meteorología', 'Geografía Física', 'Hidrografía')
-		ORDER BY c.id, s.id`)
+		ORDER BY c.nombre ASC, s.nombre ASC`, officialMapSubcategories)
 	if err != nil {
 		log.Printf("load map categories: %v", err)
 		http.Error(w, "No se pudieron cargar las categorías del mapa", http.StatusInternalServerError)
@@ -112,7 +113,7 @@ func (h *Handler) home(w http.ResponseWriter, r *http.Request) {
 	rows, err = h.pool.Query(r.Context(), `
 		SELECT id, nombre, COALESCE(source_id, id::text)
 		FROM public.ecorregiones
-		ORDER BY id`)
+		ORDER BY nombre ASC`)
 	if err != nil {
 		log.Printf("load map ecoregions: %v", err)
 		http.Error(w, "No se pudieron cargar las ecorregiones del mapa", http.StatusInternalServerError)
@@ -137,7 +138,7 @@ func (h *Handler) home(w http.ResponseWriter, r *http.Request) {
 	rows.Close()
 
 	if user, ok := middleware.CurrentUser(r.Context()); ok {
-		data.SignedIn = user.Profile.Estado == "HABILITADO"
+		data.User = &templates.MapUser{ID: user.Profile.ID}
 	}
 	h.render(w, r, "Mapa ambiental de Salta", templates.MapPage(data))
 }

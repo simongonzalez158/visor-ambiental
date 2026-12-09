@@ -31,7 +31,11 @@ type MapEcoregion struct {
 type MapPageData struct {
 	Categories []MapCategory
 	Ecoregions []MapEcoregion
-	SignedIn   bool
+	User       *MapUser
+}
+
+type MapUser struct {
+	ID string
 }
 
 func MapPage(data MapPageData) templ.Component {
@@ -56,9 +60,9 @@ func MapPage(data MapPageData) templ.Component {
 			return templ_7745c5c3_Err
 		}
 		var templ_7745c5c3_Var2 string
-		templ_7745c5c3_Var2, templ_7745c5c3_Err = templruntime.NewAttributeExpression(strconv.FormatBool(data.SignedIn)).Resolve(ctx)
+		templ_7745c5c3_Var2, templ_7745c5c3_Err = templruntime.NewAttributeExpression(strconv.FormatBool(data.User != nil)).Resolve(ctx)
 		if templ_7745c5c3_Err != nil {
-			return templ.Error{Err: templ_7745c5c3_Err, FileName: `web/templates/map.templ`, Line: 31, Col: 70}
+			return templ.Error{Err: templ_7745c5c3_Err, FileName: `web/templates/map.templ`, Line: 35, Col: 73}
 		}
 		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ_7745c5c3_Var2)
 		if templ_7745c5c3_Err != nil {
@@ -68,201 +72,196 @@ func MapPage(data MapPageData) templ.Component {
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
-		if data.SignedIn {
+		if data.User != nil {
 			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 3, "<a href=\"/puntos/nuevo\" class=\"shrink-0 rounded-md bg-emerald-700 px-3 py-2 text-sm font-semibold text-white hover:bg-emerald-800\">+ Nuevo Punto</a>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-		} else {
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 4, "<a href=\"/login\" class=\"shrink-0 rounded-md bg-emerald-700 px-3 py-2 text-sm font-semibold text-white hover:bg-emerald-800\">+ Nuevo Punto</a>")
-			if templ_7745c5c3_Err != nil {
-				return templ_7745c5c3_Err
-			}
 		}
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 5, "</div>")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 4, "</div>")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
-		if data.SignedIn {
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 6, "<label class=\"mt-2 flex items-center gap-2 text-xs text-slate-600\"><input id=\"my-points-toggle\" type=\"checkbox\" class=\"rounded border-slate-300\"> Incluir mis puntos pendientes</label>")
+		if data.User != nil {
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 5, "<label class=\"mt-2 flex items-center gap-2 text-xs text-slate-600\"><input id=\"my-points-toggle\" type=\"checkbox\" class=\"rounded border-slate-300\"> Incluir mis puntos pendientes</label>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 		}
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 7, "</section><section><h2 class=\"mb-2 text-sm font-semibold\">Subcategorías</h2><div class=\"space-y-1\">")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 6, "</section><section><h2 class=\"mb-2 text-sm font-semibold\">Subcategorías</h2><div class=\"space-y-1\">")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
 		for _, category := range data.Categories {
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 8, "<details open class=\"rounded-md border border-slate-200\"><summary class=\"flex cursor-pointer list-none items-center gap-2 px-3 py-2 text-sm font-medium hover:bg-slate-50\"><input type=\"checkbox\" checked class=\"category-toggle rounded border-slate-300\" data-category-name=\"")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 7, "<details open class=\"rounded-md border border-slate-200\"><summary class=\"flex cursor-pointer list-none items-center gap-2 px-3 py-2 text-sm font-medium hover:bg-slate-50\"><input type=\"checkbox\" checked class=\"category-toggle rounded border-slate-300\" data-category-name=\"")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 			var templ_7745c5c3_Var3 string
 			templ_7745c5c3_Var3, templ_7745c5c3_Err = templruntime.NewAttributeExpression(category.Name).Resolve(ctx)
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `web/templates/map.templ`, Line: 76, Col: 123}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `web/templates/map.templ`, Line: 78, Col: 123}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ_7745c5c3_Var3)
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 9, "\" aria-label=\"")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 8, "\" aria-label=\"")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 			var templ_7745c5c3_Var4 string
 			templ_7745c5c3_Var4, templ_7745c5c3_Err = templruntime.NewAttributeExpression("Seleccionar todas: " + category.Name).Resolve(ctx)
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `web/templates/map.templ`, Line: 76, Col: 176}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `web/templates/map.templ`, Line: 78, Col: 176}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ_7745c5c3_Var4)
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 10, "\"> <span>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 9, "\"> <span>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 			var templ_7745c5c3_Var5 string
 			templ_7745c5c3_Var5, templ_7745c5c3_Err = templ.JoinStringErrs(category.Name)
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `web/templates/map.templ`, Line: 77, Col: 30}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `web/templates/map.templ`, Line: 79, Col: 30}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var5))
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 11, "</span></summary><div class=\"space-y-2 border-t border-slate-100 px-3 py-2\">")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 10, "</span></summary><div class=\"space-y-2 border-t border-slate-100 px-3 py-2\">")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 			for _, subcategory := range category.Subcategories {
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 12, "<label class=\"flex items-center gap-2 text-sm text-slate-700\"><input type=\"checkbox\" checked class=\"subcategory-filter rounded border-slate-300\" value=\"")
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 11, "<label class=\"flex items-center gap-2 text-sm text-slate-700\"><input type=\"checkbox\" checked class=\"subcategory-filter rounded border-slate-300\" value=\"")
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
 				var templ_7745c5c3_Var6 string
 				templ_7745c5c3_Var6, templ_7745c5c3_Err = templruntime.NewAttributeExpression(strconv.Itoa(subcategory.ID)).Resolve(ctx)
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `web/templates/map.templ`, Line: 82, Col: 130}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `web/templates/map.templ`, Line: 84, Col: 130}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ_7745c5c3_Var6)
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 13, "\" data-category-name=\"")
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 12, "\" data-category-name=\"")
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
 				var templ_7745c5c3_Var7 string
 				templ_7745c5c3_Var7, templ_7745c5c3_Err = templruntime.NewAttributeExpression(category.Name).Resolve(ctx)
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `web/templates/map.templ`, Line: 82, Col: 167}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `web/templates/map.templ`, Line: 84, Col: 167}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ_7745c5c3_Var7)
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 14, "\"> <span class=\"h-2.5 w-2.5 shrink-0 rounded-full\" style=\"")
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 13, "\"> <span class=\"h-2.5 w-2.5 shrink-0 rounded-full\" style=\"")
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
 				var templ_7745c5c3_Var8 string
 				templ_7745c5c3_Var8, templ_7745c5c3_Err = templruntime.SanitizeStyleAttributeValues("background-color: " + subcategory.Color)
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `web/templates/map.templ`, Line: 83, Col: 107}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `web/templates/map.templ`, Line: 85, Col: 107}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var8))
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 15, "\"></span> <span>")
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 14, "\"></span> <span>")
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
 				var templ_7745c5c3_Var9 string
 				templ_7745c5c3_Var9, templ_7745c5c3_Err = templ.JoinStringErrs(subcategory.Name)
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `web/templates/map.templ`, Line: 84, Col: 35}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `web/templates/map.templ`, Line: 86, Col: 35}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var9))
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 16, "</span></label>")
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 15, "</span></label>")
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 17, "</div></details>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 16, "</div></details>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 		}
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 18, "</div></section><section><h2 class=\"mb-2 text-sm font-semibold\">Ecorregiones</h2><div class=\"space-y-2\">")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 17, "</div></section><section><h2 class=\"mb-2 text-sm font-semibold\">Ecorregiones</h2><div class=\"space-y-2\">")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
 		for _, ecoregion := range data.Ecoregions {
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 19, "<label class=\"flex items-center gap-2 text-sm text-slate-700\"><input type=\"checkbox\" checked class=\"ecoregion-filter rounded border-slate-300\" value=\"")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 18, "<label class=\"flex items-center gap-2 text-sm text-slate-700\"><input type=\"checkbox\" checked class=\"ecoregion-filter rounded border-slate-300\" value=\"")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 			var templ_7745c5c3_Var10 string
 			templ_7745c5c3_Var10, templ_7745c5c3_Err = templruntime.NewAttributeExpression(strconv.Itoa(ecoregion.ID)).Resolve(ctx)
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `web/templates/map.templ`, Line: 97, Col: 123}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `web/templates/map.templ`, Line: 99, Col: 123}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ_7745c5c3_Var10)
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 20, "\" data-source-id=\"")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 19, "\" data-source-id=\"")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 			var templ_7745c5c3_Var11 string
 			templ_7745c5c3_Var11, templ_7745c5c3_Err = templruntime.NewAttributeExpression(ecoregion.SourceID).Resolve(ctx)
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `web/templates/map.templ`, Line: 97, Col: 161}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `web/templates/map.templ`, Line: 99, Col: 161}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ_7745c5c3_Var11)
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 21, "\"> <span class=\"h-2.5 w-2.5 shrink-0 rounded-full\" data-region-color=\"")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 20, "\"> <span class=\"h-2.5 w-2.5 shrink-0 rounded-full\" data-region-color=\"")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 			var templ_7745c5c3_Var12 string
 			templ_7745c5c3_Var12, templ_7745c5c3_Err = templruntime.NewAttributeExpression(ecoregion.SourceID).Resolve(ctx)
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `web/templates/map.templ`, Line: 98, Col: 94}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `web/templates/map.templ`, Line: 100, Col: 94}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ_7745c5c3_Var12)
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 22, "\"></span> <span>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 21, "\"></span> <span>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 			var templ_7745c5c3_Var13 string
 			templ_7745c5c3_Var13, templ_7745c5c3_Err = templ.JoinStringErrs(ecoregion.Name)
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `web/templates/map.templ`, Line: 99, Col: 30}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `web/templates/map.templ`, Line: 101, Col: 30}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var13))
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 23, "</span></label>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 22, "</span></label>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 		}
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 24, "</div></section><p id=\"map-status\" role=\"status\" class=\"text-xs text-slate-500\">Cargando capas…</p></div></aside><button id=\"panel-expand\" type=\"button\" class=\"absolute left-4 top-4 z-10 hidden rounded-md bg-white px-3 py-2 text-sm font-semibold shadow-lg\" aria-label=\"Expandir panel\">Capas ›</button></div><style>\n\t\t#map { width: 100%; height: 100%; }\n\t\t.maplibregl-popup-content { max-width: 340px; border-radius: 0.75rem; padding: 14px; }\n\t\t.maplibregl-popup-close-button { font-size: 20px; padding: 4px 8px; }\n\t</style><script>\n\t\twindow.addEventListener('DOMContentLoaded', () => {\n\t\t\tconst page = document.getElementById('map-page');\n\t\t\tconst panel = document.getElementById('layer-panel');\n\t\t\tconst status = document.getElementById('map-status');\n\t\t\tif (typeof maplibregl === 'undefined') {\n\t\t\t\tconsole.error('MapLibre GL JS no está disponible.');\n\t\t\t\tstatus.textContent = 'No se pudo cargar la librería del mapa.';\n\t\t\t\treturn;\n\t\t\t}\n\t\t\tconst regionColors = {\n\t\t\t\t'altos-andes': '#64748B',\n\t\t\t\t'puna': '#8B5CF6',\n\t\t\t\t'yungas': '#16A34A',\n\t\t\t\t'chaco-seco': '#F59E0B',\n\t\t\t\t'monte-de-sierras-y-bolsones': '#EA580C'\n\t\t\t};\n\t\t\tdocument.querySelectorAll('[data-region-color]').forEach((element) => {\n\t\t\t\telement.style.backgroundColor = regionColors[element.dataset.regionColor] || '#64748B';\n\t\t\t});\n\n\t\t\tconst resizeMap = () => {\n\t\t\t\tconst navigation = document.querySelector('body > nav');\n\t\t\t\tpage.style.height = `${window.innerHeight - (navigation?.offsetHeight || 0)}px`;\n\t\t\t};\n\t\t\tresizeMap();\n\n\t\t\tconst map = new maplibregl.Map({\n\t\t\t\tcontainer: 'map',\n\t\t\t\tcenter: [-65.41, -24.79],\n\t\t\t\tzoom: 6.5,\n\t\t\t\tattributionControl: true,\n\t\t\t\tstyle: {\n\t\t\t\t\tversion: 8,\n\t\t\t\t\tsources: {\n\t\t\t\t\t\t'ign-argenmap': {\n\t\t\t\t\t\t\ttype: 'raster',\n\t\t\t\t\t\t\ttiles: ['https://wms.ign.gob.ar/geoserver/gwc/service/tms/1.0.0/capabaseargenmap@EPSG%3A3857@png/{z}/{x}/{y}.png'],\n\t\t\t\t\t\t\ttileSize: 256,\n\t\t\t\t\t\t\tscheme: 'tms',\n\t\t\t\t\t\t\tattribution: 'IGN Argentina - Argenmap'\n\t\t\t\t\t\t},\n\t\t\t\t\t\t'ign-gris': {\n\t\t\t\t\t\t\ttype: 'raster',\n\t\t\t\t\t\t\ttiles: ['https://wms.ign.gob.ar/geoserver/gwc/service/tms/1.0.0/mapabase_gris@EPSG%3A3857@png/{z}/{x}/{y}.png'],\n\t\t\t\t\t\t\ttileSize: 256,\n\t\t\t\t\t\t\tscheme: 'tms',\n\t\t\t\t\t\t\tattribution: 'IGN Argentina - Argenmap Gris'\n\t\t\t\t\t\t}\n\t\t\t\t\t},\n\t\t\t\t\tlayers: [\n\t\t\t\t\t\t{id: 'base-argenmap', type: 'raster', source: 'ign-argenmap', layout: {visibility: 'visible'}},\n\t\t\t\t\t\t{id: 'base-gris', type: 'raster', source: 'ign-gris', layout: {visibility: 'none'}}\n\t\t\t\t\t]\n\t\t\t\t}\n\t\t\t});\n\t\t\tconst resizeAndRedraw = () => {\n\t\t\t\tresizeMap();\n\t\t\t\tmap.resize();\n\t\t\t};\n\t\t\tresizeAndRedraw();\n\t\t\twindow.addEventListener('resize', resizeAndRedraw);\n\t\t\tmap.addControl(new maplibregl.NavigationControl(), 'top-right');\n\t\t\tmap.addControl(new maplibregl.ScaleControl({unit: 'metric'}));\n\n\t\t\tconst escapeHTML = (value) => String(value ?? '').replace(/[&<>\"']/g, (character) => ({\n\t\t\t\t'&': '&amp;', '<': '&lt;', '>': '&gt;', '\"': '&quot;', \"'\": '&#39;'\n\t\t\t}[character]));\n\t\t\tconst safeWebURL = (value) => {\n\t\t\t\ttry {\n\t\t\t\t\tconst url = new URL(value);\n\t\t\t\t\treturn url.protocol === 'http:' || url.protocol === 'https:' ? url.href : '';\n\t\t\t\t} catch {\n\t\t\t\t\treturn '';\n\t\t\t\t}\n\t\t\t};\n\n\t\t\tmap.on('load', () => {\n\t\t\t\tmap.resize();\n\t\t\t\tmap.addSource('salta-boundary', {type: 'geojson', data: '/api/capas/salta'});\n\t\t\t\tmap.addLayer({\n\t\t\t\t\tid: 'salta-fill', type: 'fill', source: 'salta-boundary',\n\t\t\t\t\tpaint: {'fill-color': '#047857', 'fill-opacity': 0.05}\n\t\t\t\t});\n\t\t\t\tmap.addLayer({\n\t\t\t\t\tid: 'salta-outline', type: 'line', source: 'salta-boundary',\n\t\t\t\t\tpaint: {'line-color': '#047857', 'line-width': 3, 'line-opacity': 0.9}\n\t\t\t\t});\n\n\t\t\t\tmap.addSource('ecoregions', {type: 'geojson', data: '/api/capas/ecorregiones'});\n\t\t\t\tmap.addLayer({\n\t\t\t\t\tid: 'ecoregions-fill', type: 'fill', source: 'ecoregions',\n\t\t\t\t\tpaint: {\n\t\t\t\t\t\t'fill-color': ['match', ['get', 'source_id'],\n\t\t\t\t\t\t\t'altos-andes', regionColors['altos-andes'],\n\t\t\t\t\t\t\t'puna', regionColors.puna,\n\t\t\t\t\t\t\t'yungas', regionColors.yungas,\n\t\t\t\t\t\t\t'chaco-seco', regionColors['chaco-seco'],\n\t\t\t\t\t\t\t'monte-de-sierras-y-bolsones', regionColors['monte-de-sierras-y-bolsones'],\n\t\t\t\t\t\t\t'#94A3B8'],\n\t\t\t\t\t\t'fill-opacity': 0.22\n\t\t\t\t\t}\n\t\t\t\t});\n\t\t\t\tmap.addLayer({\n\t\t\t\t\tid: 'ecoregions-outline', type: 'line', source: 'ecoregions',\n\t\t\t\t\tpaint: {'line-color': '#334155', 'line-width': 1, 'line-opacity': 0.55}\n\t\t\t\t});\n\t\t\t\tmap.addSource('environmental-points', {type: 'geojson', data: '/api/puntos'});\n\t\t\t\tmap.addLayer({\n\t\t\t\t\tid: 'environmental-points', type: 'circle', source: 'environmental-points',\n\t\t\t\t\tpaint: {\n\t\t\t\t\t\t'circle-radius': ['interpolate', ['linear'], ['zoom'], 5, 4, 10, 7, 14, 10],\n\t\t\t\t\t\t'circle-color': ['get', 'color_hex'],\n\t\t\t\t\t\t'circle-stroke-color': '#fff',\n\t\t\t\t\t\t'circle-stroke-width': 1.5,\n\t\t\t\t\t\t'circle-opacity': 0.9\n\t\t\t\t\t}\n\t\t\t\t});\n\n\t\t\t\tmap.on('click', 'ecoregions-fill', (event) => {\n\t\t\t\t\tconst feature = event.features?.[0];\n\t\t\t\t\tif (!feature) return;\n\t\t\t\t\tconst properties = feature.properties;\n\t\t\t\t\tconst hectares = Number(properties.hectareas);\n\t\t\t\t\tconst area = Number.isFinite(hectares) ? `${hectares.toLocaleString('es-AR')} ha` : 'Sin dato de superficie';\n\t\t\t\t\tnew maplibregl.Popup()\n\t\t\t\t\t\t.setLngLat(event.lngLat)\n\t\t\t\t\t\t.setHTML(`<strong>${escapeHTML(properties.nombre)}</strong><p class=\"mt-1 text-sm text-slate-600\">${area}</p>`)\n\t\t\t\t\t\t.addTo(map);\n\t\t\t\t});\n\t\t\t\tmap.on('click', 'environmental-points', (event) => {\n\t\t\t\t\tconst feature = event.features?.[0];\n\t\t\t\t\tif (!feature) return;\n\t\t\t\t\tconst properties = feature.properties;\n\t\t\t\t\tconst id = encodeURIComponent(properties.id);\n\t\t\t\t\tconst color = /^#[\\da-f]{6}$/i.test(properties.color_hex) ? properties.color_hex : '#10B981';\n\t\t\t\t\tconst web = safeWebURL(properties.web);\n\t\t\t\t\tconst website = web ? `<a class=\"text-emerald-700 underline\" href=\"${escapeHTML(web)}\" target=\"_blank\" rel=\"noopener noreferrer\">Abrir sitio web</a>` : '';\n\t\t\t\t\tconst altitude = properties.altura !== null && properties.altura !== '' ? `<p><strong>Altura:</strong> ${escapeHTML(properties.altura)} m</p>` : '';\n\t\t\t\t\tconst source = properties.fuente ? `<p><strong>Fuente:</strong> ${escapeHTML(properties.fuente)}</p>` : '';\n\t\t\t\t\tconst popup = `\n\t\t\t\t\t\t<article class=\"space-y-2 text-sm\">\n\t\t\t\t\t\t\t<h2 class=\"pr-5 text-base font-bold\">${escapeHTML(properties.titulo)}</h2>\n\t\t\t\t\t\t\t<p><span class=\"rounded-full px-2 py-1 text-xs font-semibold text-white\" style=\"background:${color}\">${escapeHTML(properties.categoria_nombre)} · ${escapeHTML(properties.subcategoria_nombre)}</span></p>\n\t\t\t\t\t\t\t<p><strong>Ecorregión:</strong> ${escapeHTML(properties.ecoregion_nombre)}</p>\n\t\t\t\t\t\t\t<p class=\"whitespace-pre-line\">${escapeHTML(properties.descripcion)}</p>\n\t\t\t\t\t\t\t${altitude}${source}${website}\n\t\t\t\t\t\t\t<div class=\"flex gap-3 border-t border-slate-200 pt-2\">\n\t\t\t\t\t\t\t\t<a class=\"font-semibold text-emerald-700 underline\" href=\"/puntos/${id}\">Ver detalle</a>\n\t\t\t\t\t\t\t\t<a class=\"font-semibold text-red-700 underline\" href=\"/puntos/${id}/denunciar\">Denunciar</a>\n\t\t\t\t\t\t\t</div>\n\t\t\t\t\t\t</article>`;\n\t\t\t\t\tnew maplibregl.Popup({maxWidth: '360px'})\n\t\t\t\t\t\t.setLngLat(event.lngLat)\n\t\t\t\t\t\t.setHTML(popup)\n\t\t\t\t\t\t.addTo(map);\n\t\t\t\t});\n\t\t\t\tmap.on('mouseenter', 'ecoregions-fill', () => { map.getCanvas().style.cursor = 'pointer'; });\n\t\t\t\tmap.on('mouseleave', 'ecoregions-fill', () => { map.getCanvas().style.cursor = ''; });\n\t\t\t\tmap.on('mouseenter', 'environmental-points', () => { map.getCanvas().style.cursor = 'pointer'; });\n\t\t\t\tmap.on('mouseleave', 'environmental-points', () => { map.getCanvas().style.cursor = ''; });\n\n\t\t\t\tconst selectedValues = (selector) => [...document.querySelectorAll(`${selector}:checked`)].map((input) => input.value);\n\t\t\t\tconst updateFilters = async () => {\n\t\t\t\t\tconst ecoregions = selectedValues('.ecoregion-filter').map(Number);\n\t\t\t\t\tconst expression = ['in', ['get', 'id'], ['literal', ecoregions]];\n\t\t\t\t\tmap.setFilter('ecoregions-fill', expression);\n\t\t\t\t\tmap.setFilter('ecoregions-outline', expression);\n\t\t\t\t\tconst url = new URL('/api/puntos', window.location.origin);\n\t\t\t\t\tselectedValues('.subcategory-filter').forEach((id) => url.searchParams.append('subcategoria_id', id));\n\t\t\t\t\tselectedValues('.ecoregion-filter').forEach((id) => url.searchParams.append('ecorregion_id', id));\n\t\t\t\t\tconst query = document.getElementById('map-search').value.trim();\n\t\t\t\t\tif (query) url.searchParams.set('q', query);\n\t\t\t\t\tif (page.dataset.signedIn === 'true' && document.getElementById('my-points-toggle')?.checked) {\n\t\t\t\t\t\turl.searchParams.set('mis_puntos', '1');\n\t\t\t\t\t}\n\t\t\t\t\tstatus.textContent = 'Actualizando puntos…';\n\t\t\t\t\ttry {\n\t\t\t\t\t\tconst response = await fetch(url);\n\t\t\t\t\t\tif (!response.ok) throw new Error(`HTTP ${response.status}`);\n\t\t\t\t\t\tmap.getSource('environmental-points').setData(await response.json());\n\t\t\t\t\t\tstatus.textContent = 'Capas actualizadas';\n\t\t\t\t\t} catch (error) {\n\t\t\t\t\t\tconsole.error('No se pudieron actualizar los puntos del mapa', error);\n\t\t\t\t\t\tstatus.textContent = 'No se pudieron cargar los puntos.';\n\t\t\t\t\t}\n\t\t\t\t};\n\t\t\t\tdocument.querySelectorAll('.subcategory-filter, .ecoregion-filter').forEach((input) => {\n\t\t\t\t\tinput.addEventListener('change', updateFilters);\n\t\t\t\t});\n\t\t\t\tdocument.querySelectorAll('.category-toggle').forEach((toggle) => {\n\t\t\t\t\ttoggle.addEventListener('change', () => {\n\t\t\t\t\t\tdocument.querySelectorAll(`.subcategory-filter[data-category-name=\"${CSS.escape(toggle.dataset.categoryName)}\"]`)\n\t\t\t\t\t\t\t.forEach((input) => { input.checked = toggle.checked; });\n\t\t\t\t\t\tupdateFilters();\n\t\t\t\t\t});\n\t\t\t\t});\n\t\t\t\tdocument.querySelectorAll('.subcategory-filter').forEach((input) => {\n\t\t\t\t\tinput.addEventListener('change', () => {\n\t\t\t\t\t\tconst category = input.dataset.categoryName;\n\t\t\t\t\t\tconst boxes = [...document.querySelectorAll(`.subcategory-filter[data-category-name=\"${CSS.escape(category)}\"]`)];\n\t\t\t\t\t\tconst toggle = [...document.querySelectorAll('.category-toggle')].find((item) => item.dataset.categoryName === category);\n\t\t\t\t\t\tif (toggle) toggle.checked = boxes.length > 0 && boxes.every((box) => box.checked);\n\t\t\t\t\t});\n\t\t\t\t});\n\t\t\t\tdocument.getElementById('salta-toggle').addEventListener('change', (event) => {\n\t\t\t\t\tconst visibility = event.target.checked ? 'visible' : 'none';\n\t\t\t\t\tmap.setLayoutProperty('salta-fill', 'visibility', visibility);\n\t\t\t\t\tmap.setLayoutProperty('salta-outline', 'visibility', visibility);\n\t\t\t\t});\n\t\t\t\tdocument.getElementById('basemap').addEventListener('change', (event) => {\n\t\t\t\t\tconst grayscale = event.target.value === 'gris';\n\t\t\t\t\tmap.setLayoutProperty('base-argenmap', 'visibility', grayscale ? 'none' : 'visible');\n\t\t\t\t\tmap.setLayoutProperty('base-gris', 'visibility', grayscale ? 'visible' : 'none');\n\t\t\t\t});\n\t\t\t\tdocument.getElementById('map-search').addEventListener('input', (() => {\n\t\t\t\t\tlet timeout;\n\t\t\t\t\treturn () => {\n\t\t\t\t\t\twindow.clearTimeout(timeout);\n\t\t\t\t\t\ttimeout = window.setTimeout(updateFilters, 300);\n\t\t\t\t\t};\n\t\t\t\t})());\n\t\t\t\tdocument.getElementById('my-points-toggle')?.addEventListener('change', updateFilters);\n\t\t\t\tupdateFilters();\n\t\t\t});\n\n\t\t\tdocument.getElementById('panel-toggle').addEventListener('click', () => {\n\t\t\t\tpanel.classList.add('-translate-x-[calc(100%+1rem)]');\n\t\t\t\tdocument.getElementById('panel-expand').classList.remove('hidden');\n\t\t\t});\n\t\t\tdocument.getElementById('panel-expand').addEventListener('click', () => {\n\t\t\t\tpanel.classList.remove('-translate-x-[calc(100%+1rem)]');\n\t\t\t\tdocument.getElementById('panel-expand').classList.add('hidden');\n\t\t\t});\n\t\t});\n\t</script>")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 23, "</div></section><p id=\"map-status\" role=\"status\" class=\"text-xs text-slate-500\">Cargando capas…</p></div></aside><button id=\"panel-expand\" type=\"button\" class=\"absolute left-4 top-4 z-10 hidden rounded-md bg-white px-3 py-2 text-sm font-semibold shadow-lg\" aria-label=\"Expandir panel\">Capas ›</button></div><style>\n\t\t#map { width: 100%; height: 100%; }\n\t\t.maplibregl-popup-content { max-width: 340px; border-radius: 0.75rem; padding: 14px; }\n\t\t.maplibregl-popup-close-button { font-size: 20px; padding: 4px 8px; }\n\t</style><script>\n\t\twindow.addEventListener('DOMContentLoaded', () => {\n\t\t\tconst page = document.getElementById('map-page');\n\t\t\tconst panel = document.getElementById('layer-panel');\n\t\t\tconst status = document.getElementById('map-status');\n\t\t\tif (typeof maplibregl === 'undefined') {\n\t\t\t\tconsole.error('MapLibre GL JS no está disponible.');\n\t\t\t\tstatus.textContent = 'No se pudo cargar la librería del mapa.';\n\t\t\t\treturn;\n\t\t\t}\n\t\t\tconst regionColors = {\n\t\t\t\t'altos-andes': '#64748B',\n\t\t\t\t'puna': '#8B5CF6',\n\t\t\t\t'yungas': '#16A34A',\n\t\t\t\t'chaco-seco': '#F59E0B',\n\t\t\t\t'monte-de-sierras-y-bolsones': '#EA580C'\n\t\t\t};\n\t\t\tdocument.querySelectorAll('[data-region-color]').forEach((element) => {\n\t\t\t\telement.style.backgroundColor = regionColors[element.dataset.regionColor] || '#64748B';\n\t\t\t});\n\n\t\t\tconst resizeMap = () => {\n\t\t\t\tconst navigation = document.querySelector('body > nav');\n\t\t\t\tpage.style.height = `${window.innerHeight - (navigation?.offsetHeight || 0)}px`;\n\t\t\t};\n\t\t\tresizeMap();\n\n\t\t\tconst map = new maplibregl.Map({\n\t\t\t\tcontainer: 'map',\n\t\t\t\tcenter: [-65.41, -24.79],\n\t\t\t\tzoom: 6.5,\n\t\t\t\tattributionControl: true,\n\t\t\t\tstyle: {\n\t\t\t\t\tversion: 8,\n\t\t\t\t\tsources: {\n\t\t\t\t\t\t'ign-argenmap': {\n\t\t\t\t\t\t\ttype: 'raster',\n\t\t\t\t\t\t\ttiles: ['https://wms.ign.gob.ar/geoserver/gwc/service/tms/1.0.0/capabaseargenmap@EPSG%3A3857@png/{z}/{x}/{y}.png'],\n\t\t\t\t\t\t\ttileSize: 256,\n\t\t\t\t\t\t\tscheme: 'tms',\n\t\t\t\t\t\t\tattribution: 'IGN Argentina - Argenmap'\n\t\t\t\t\t\t},\n\t\t\t\t\t\t'ign-gris': {\n\t\t\t\t\t\t\ttype: 'raster',\n\t\t\t\t\t\t\ttiles: ['https://wms.ign.gob.ar/geoserver/gwc/service/tms/1.0.0/mapabase_gris@EPSG%3A3857@png/{z}/{x}/{y}.png'],\n\t\t\t\t\t\t\ttileSize: 256,\n\t\t\t\t\t\t\tscheme: 'tms',\n\t\t\t\t\t\t\tattribution: 'IGN Argentina - Argenmap Gris'\n\t\t\t\t\t\t}\n\t\t\t\t\t},\n\t\t\t\t\tlayers: [\n\t\t\t\t\t\t{id: 'base-argenmap', type: 'raster', source: 'ign-argenmap', layout: {visibility: 'visible'}},\n\t\t\t\t\t\t{id: 'base-gris', type: 'raster', source: 'ign-gris', layout: {visibility: 'none'}}\n\t\t\t\t\t]\n\t\t\t\t}\n\t\t\t});\n\t\t\tconst resizeAndRedraw = () => {\n\t\t\t\tresizeMap();\n\t\t\t\tmap.resize();\n\t\t\t};\n\t\t\tresizeAndRedraw();\n\t\t\twindow.addEventListener('resize', resizeAndRedraw);\n\t\t\tmap.addControl(new maplibregl.NavigationControl(), 'top-right');\n\t\t\tmap.addControl(new maplibregl.ScaleControl({unit: 'metric'}));\n\n\t\t\tconst escapeHTML = (value) => String(value ?? '').replace(/[&<>\"']/g, (character) => ({\n\t\t\t\t'&': '&amp;', '<': '&lt;', '>': '&gt;', '\"': '&quot;', \"'\": '&#39;'\n\t\t\t}[character]));\n\t\t\tconst safeWebURL = (value) => {\n\t\t\t\ttry {\n\t\t\t\t\tconst url = new URL(value);\n\t\t\t\t\treturn url.protocol === 'http:' || url.protocol === 'https:' ? url.href : '';\n\t\t\t\t} catch {\n\t\t\t\t\treturn '';\n\t\t\t\t}\n\t\t\t};\n\n\t\t\tmap.on('load', () => {\n\t\t\t\tmap.resize();\n\t\t\t\tmap.addSource('salta-boundary', {type: 'geojson', data: '/api/capas/salta'});\n\t\t\t\tmap.addLayer({\n\t\t\t\t\tid: 'salta-fill', type: 'fill', source: 'salta-boundary',\n\t\t\t\t\tpaint: {'fill-color': '#047857', 'fill-opacity': 0.05}\n\t\t\t\t});\n\t\t\t\tmap.addLayer({\n\t\t\t\t\tid: 'salta-outline', type: 'line', source: 'salta-boundary',\n\t\t\t\t\tpaint: {'line-color': '#047857', 'line-width': 3, 'line-opacity': 0.9}\n\t\t\t\t});\n\n\t\t\t\tmap.addSource('ecoregions', {type: 'geojson', data: '/api/capas/ecorregiones'});\n\t\t\t\tmap.addLayer({\n\t\t\t\t\tid: 'ecoregions-fill', type: 'fill', source: 'ecoregions',\n\t\t\t\t\tpaint: {\n\t\t\t\t\t\t'fill-color': ['match', ['get', 'source_id'],\n\t\t\t\t\t\t\t'altos-andes', regionColors['altos-andes'],\n\t\t\t\t\t\t\t'puna', regionColors.puna,\n\t\t\t\t\t\t\t'yungas', regionColors.yungas,\n\t\t\t\t\t\t\t'chaco-seco', regionColors['chaco-seco'],\n\t\t\t\t\t\t\t'monte-de-sierras-y-bolsones', regionColors['monte-de-sierras-y-bolsones'],\n\t\t\t\t\t\t\t'#94A3B8'],\n\t\t\t\t\t\t'fill-opacity': 0.22\n\t\t\t\t\t}\n\t\t\t\t});\n\t\t\t\tmap.addLayer({\n\t\t\t\t\tid: 'ecoregions-outline', type: 'line', source: 'ecoregions',\n\t\t\t\t\tpaint: {'line-color': '#334155', 'line-width': 1, 'line-opacity': 0.55}\n\t\t\t\t});\n\t\t\t\tmap.addSource('environmental-points', {type: 'geojson', data: '/api/puntos'});\n\t\t\t\tmap.addLayer({\n\t\t\t\t\tid: 'environmental-points', type: 'circle', source: 'environmental-points',\n\t\t\t\t\tpaint: {\n\t\t\t\t\t\t'circle-radius': ['interpolate', ['linear'], ['zoom'], 5, 4, 10, 7, 14, 10],\n\t\t\t\t\t\t'circle-color': ['get', 'color_hex'],\n\t\t\t\t\t\t'circle-stroke-color': '#fff',\n\t\t\t\t\t\t'circle-stroke-width': 1.5,\n\t\t\t\t\t\t'circle-opacity': 0.9\n\t\t\t\t\t}\n\t\t\t\t});\n\n\t\t\t\tmap.on('click', 'ecoregions-fill', (event) => {\n\t\t\t\t\tconst feature = event.features?.[0];\n\t\t\t\t\tif (!feature) return;\n\t\t\t\t\tconst properties = feature.properties;\n\t\t\t\t\tconst hectares = Number(properties.hectareas);\n\t\t\t\t\tconst area = Number.isFinite(hectares) ? `${hectares.toLocaleString('es-AR')} ha` : 'Sin dato de superficie';\n\t\t\t\t\tnew maplibregl.Popup()\n\t\t\t\t\t\t.setLngLat(event.lngLat)\n\t\t\t\t\t\t.setHTML(`<strong>${escapeHTML(properties.nombre)}</strong><p class=\"mt-1 text-sm text-slate-600\">${area}</p>`)\n\t\t\t\t\t\t.addTo(map);\n\t\t\t\t});\n\t\t\t\tmap.on('click', 'environmental-points', (event) => {\n\t\t\t\t\tconst feature = event.features?.[0];\n\t\t\t\t\tif (!feature) return;\n\t\t\t\t\tconst properties = feature.properties;\n\t\t\t\t\tconst id = encodeURIComponent(properties.id);\n\t\t\t\t\tconst color = /^#[\\da-f]{6}$/i.test(properties.color_hex) ? properties.color_hex : '#10B981';\n\t\t\t\t\tconst web = safeWebURL(properties.web);\n\t\t\t\t\tconst website = web ? `<a class=\"text-emerald-700 underline\" href=\"${escapeHTML(web)}\" target=\"_blank\" rel=\"noopener noreferrer\">Abrir sitio web</a>` : '';\n\t\t\t\t\tconst altitude = properties.altura !== null && properties.altura !== '' ? `<p><strong>Altura:</strong> ${escapeHTML(properties.altura)} m</p>` : '';\n\t\t\t\t\tconst source = properties.fuente ? `<p><strong>Fuente:</strong> ${escapeHTML(properties.fuente)}</p>` : '';\n\t\t\t\t\tconst reportLink = page.dataset.signedIn === 'true' ? `<a class=\"font-semibold text-red-700 underline\" href=\"/puntos/${id}/denunciar\">Denunciar</a>` : '';\n\t\t\t\t\tconst popup = `\n\t\t\t\t\t\t<article class=\"space-y-2 text-sm\">\n\t\t\t\t\t\t\t<h2 class=\"pr-5 text-base font-bold\">${escapeHTML(properties.titulo)}</h2>\n\t\t\t\t\t\t\t<p><span class=\"rounded-full px-2 py-1 text-xs font-semibold text-white\" style=\"background:${color}\">${escapeHTML(properties.categoria_nombre)} · ${escapeHTML(properties.subcategoria_nombre)}</span></p>\n\t\t\t\t\t\t\t<p><strong>Ecorregión:</strong> ${escapeHTML(properties.ecoregion_nombre)}</p>\n\t\t\t\t\t\t\t<p class=\"whitespace-pre-line\">${escapeHTML(properties.descripcion)}</p>\n\t\t\t\t\t\t\t${altitude}${source}${website}\n\t\t\t\t\t\t\t<div class=\"flex gap-3 border-t border-slate-200 pt-2\">\n\t\t\t\t\t\t\t\t<a class=\"font-semibold text-emerald-700 underline\" href=\"/puntos/${id}\">Ver detalle</a>\n\t\t\t\t\t\t\t\t${reportLink}\n\t\t\t\t\t\t\t</div>\n\t\t\t\t\t\t</article>`;\n\t\t\t\t\tnew maplibregl.Popup({maxWidth: '360px'})\n\t\t\t\t\t\t.setLngLat(event.lngLat)\n\t\t\t\t\t\t.setHTML(popup)\n\t\t\t\t\t\t.addTo(map);\n\t\t\t\t});\n\t\t\t\tmap.on('mouseenter', 'ecoregions-fill', () => { map.getCanvas().style.cursor = 'pointer'; });\n\t\t\t\tmap.on('mouseleave', 'ecoregions-fill', () => { map.getCanvas().style.cursor = ''; });\n\t\t\t\tmap.on('mouseenter', 'environmental-points', () => { map.getCanvas().style.cursor = 'pointer'; });\n\t\t\t\tmap.on('mouseleave', 'environmental-points', () => { map.getCanvas().style.cursor = ''; });\n\n\t\t\t\tconst selectedValues = (selector) => [...document.querySelectorAll(`${selector}:checked`)].map((input) => input.value);\n\t\t\t\tconst updateFilters = async () => {\n\t\t\t\t\tconst ecoregions = selectedValues('.ecoregion-filter').map(Number);\n\t\t\t\t\tconst expression = ['in', ['get', 'id'], ['literal', ecoregions]];\n\t\t\t\t\tmap.setFilter('ecoregions-fill', expression);\n\t\t\t\t\tmap.setFilter('ecoregions-outline', expression);\n\t\t\t\t\tconst url = new URL('/api/puntos', window.location.origin);\n\t\t\t\t\tselectedValues('.subcategory-filter').forEach((id) => url.searchParams.append('subcategoria_id', id));\n\t\t\t\t\tselectedValues('.ecoregion-filter').forEach((id) => url.searchParams.append('ecorregion_id', id));\n\t\t\t\t\tconst query = document.getElementById('map-search').value.trim();\n\t\t\t\t\tif (query) url.searchParams.set('q', query);\n\t\t\t\t\tif (page.dataset.signedIn === 'true' && document.getElementById('my-points-toggle')?.checked) {\n\t\t\t\t\t\turl.searchParams.set('mis_puntos', '1');\n\t\t\t\t\t}\n\t\t\t\t\tstatus.textContent = 'Actualizando puntos…';\n\t\t\t\t\ttry {\n\t\t\t\t\t\tconst response = await fetch(url);\n\t\t\t\t\t\tif (!response.ok) throw new Error(`HTTP ${response.status}`);\n\t\t\t\t\t\tmap.getSource('environmental-points').setData(await response.json());\n\t\t\t\t\t\tstatus.textContent = 'Capas actualizadas';\n\t\t\t\t\t} catch (error) {\n\t\t\t\t\t\tconsole.error('No se pudieron actualizar los puntos del mapa', error);\n\t\t\t\t\t\tstatus.textContent = 'No se pudieron cargar los puntos.';\n\t\t\t\t\t}\n\t\t\t\t};\n\t\t\t\tdocument.querySelectorAll('.subcategory-filter, .ecoregion-filter').forEach((input) => {\n\t\t\t\t\tinput.addEventListener('change', updateFilters);\n\t\t\t\t});\n\t\t\t\tdocument.querySelectorAll('.category-toggle').forEach((toggle) => {\n\t\t\t\t\ttoggle.addEventListener('change', () => {\n\t\t\t\t\t\tdocument.querySelectorAll(`.subcategory-filter[data-category-name=\"${CSS.escape(toggle.dataset.categoryName)}\"]`)\n\t\t\t\t\t\t\t.forEach((input) => { input.checked = toggle.checked; });\n\t\t\t\t\t\tupdateFilters();\n\t\t\t\t\t});\n\t\t\t\t});\n\t\t\t\tdocument.querySelectorAll('.subcategory-filter').forEach((input) => {\n\t\t\t\t\tinput.addEventListener('change', () => {\n\t\t\t\t\t\tconst category = input.dataset.categoryName;\n\t\t\t\t\t\tconst boxes = [...document.querySelectorAll(`.subcategory-filter[data-category-name=\"${CSS.escape(category)}\"]`)];\n\t\t\t\t\t\tconst toggle = [...document.querySelectorAll('.category-toggle')].find((item) => item.dataset.categoryName === category);\n\t\t\t\t\t\tif (toggle) toggle.checked = boxes.length > 0 && boxes.every((box) => box.checked);\n\t\t\t\t\t});\n\t\t\t\t});\n\t\t\t\tdocument.getElementById('salta-toggle').addEventListener('change', (event) => {\n\t\t\t\t\tconst visibility = event.target.checked ? 'visible' : 'none';\n\t\t\t\t\tmap.setLayoutProperty('salta-fill', 'visibility', visibility);\n\t\t\t\t\tmap.setLayoutProperty('salta-outline', 'visibility', visibility);\n\t\t\t\t});\n\t\t\t\tdocument.getElementById('basemap').addEventListener('change', (event) => {\n\t\t\t\t\tconst grayscale = event.target.value === 'gris';\n\t\t\t\t\tmap.setLayoutProperty('base-argenmap', 'visibility', grayscale ? 'none' : 'visible');\n\t\t\t\t\tmap.setLayoutProperty('base-gris', 'visibility', grayscale ? 'visible' : 'none');\n\t\t\t\t});\n\t\t\t\tdocument.getElementById('map-search').addEventListener('input', (() => {\n\t\t\t\t\tlet timeout;\n\t\t\t\t\treturn () => {\n\t\t\t\t\t\twindow.clearTimeout(timeout);\n\t\t\t\t\t\ttimeout = window.setTimeout(updateFilters, 300);\n\t\t\t\t\t};\n\t\t\t\t})());\n\t\t\t\tdocument.getElementById('my-points-toggle')?.addEventListener('change', updateFilters);\n\t\t\t\tupdateFilters();\n\t\t\t});\n\n\t\t\tdocument.getElementById('panel-toggle').addEventListener('click', () => {\n\t\t\t\tpanel.classList.add('-translate-x-[calc(100%+1rem)]');\n\t\t\t\tdocument.getElementById('panel-expand').classList.remove('hidden');\n\t\t\t});\n\t\t\tdocument.getElementById('panel-expand').addEventListener('click', () => {\n\t\t\t\tpanel.classList.remove('-translate-x-[calc(100%+1rem)]');\n\t\t\t\tdocument.getElementById('panel-expand').classList.add('hidden');\n\t\t\t});\n\t\t});\n\t</script>")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}

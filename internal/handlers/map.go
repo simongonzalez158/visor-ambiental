@@ -12,6 +12,23 @@ import (
 	"visor-ambiental/internal/middleware"
 )
 
+var officialMapSubcategories = []string{
+	"Hongos",
+	"Invertebrados",
+	"Plantas",
+	"Protistas",
+	"Vertebrados",
+	"Estaciones meteorológicas",
+	"Degradación de tierras y desertificación",
+	"Edafología",
+	"Geología",
+	"Geomorfología",
+	"Glaciología",
+	"Vulcanismo y Sismicidad",
+	"Aguas Continentales",
+	"Aguas Subterráneas",
+}
+
 type geoJSONFeature struct {
 	Type       string          `json:"type"`
 	Geometry   json.RawMessage `json:"geometry"`
@@ -59,7 +76,7 @@ func (h *Handler) ecoregionsLayer(w http.ResponseWriter, r *http.Request) {
 	rows, err := h.pool.Query(r.Context(), `
 		SELECT id, source_id, nombre, hectareas::float8, ST_AsGeoJSON(geom)
 		FROM public.ecorregiones
-		ORDER BY id`)
+		ORDER BY nombre ASC`)
 	if err != nil {
 		mapQueryError(w, "load ecoregions", err)
 		return
@@ -122,7 +139,18 @@ func (h *Handler) pointsLayer(w http.ResponseWriter, r *http.Request) {
 		where += " AND p.subcategoria_id = ANY(" + addArgument(subcategoryIDs) + "::int[])"
 	}
 	if len(ecoregionIDs) > 0 {
-		where += " AND p.ecorregion_id = ANY(" + addArgument(ecoregionIDs) + "::int[])"
+		var totalEcoregions, selectedEcoregions int
+		err := h.pool.QueryRow(r.Context(), `
+			SELECT COUNT(*),
+			       COUNT(*) FILTER (WHERE id = ANY($1::int[]))
+			FROM public.ecorregiones`, ecoregionIDs).Scan(&totalEcoregions, &selectedEcoregions)
+		if err != nil {
+			mapQueryError(w, "count selected ecoregions", err)
+			return
+		}
+		if selectedEcoregions != totalEcoregions {
+			where += " AND p.ecorregion_id = ANY(" + addArgument(ecoregionIDs) + "::int[])"
+		}
 	}
 	if query := strings.TrimSpace(r.URL.Query().Get("q")); query != "" {
 		placeholder := addArgument("%" + query + "%")
