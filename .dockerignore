@@ -1,0 +1,10 @@
+.env
+.git
+.gitignore
+.dockerignore
+*.log
+*.tmp
+*.test
+visor-ambiental
+server
+seed

@@ -1,0 +1,166 @@
+package templates
+
+templ LoginPage(data LoginFormData) {
+	<section class="mx-auto max-w-md rounded-xl border border-slate-200 bg-white p-8 shadow-sm">
+		<h1 class="text-2xl font-bold">Iniciar sesión</h1>
+		@LoginForm(data)
+		<p class="mt-5 text-sm text-slate-600">¿Todavía no tienes cuenta? <a class="font-medium text-emerald-700" href="/register">Regístrate</a>.</p>
+	</section>
+}
+
+templ LoginForm(data LoginFormData) {
+	if data.Message != "" {
+		<div class="mt-5 rounded-lg bg-amber-50 p-4 text-sm text-amber-900" role="alert">{ data.Message }</div>
+	}
+	<form id="login-form" class="mt-6 space-y-4" action="/login" method="post" hx-post="/login" hx-target="#login-form" hx-swap="outerHTML">
+		<label class="block text-sm font-medium">
+			Email
+			<input class="mt-1 w-full rounded-md border border-slate-300 px-3 py-2" type="email" name="email" autocomplete="email" value={ data.Email } required/>
+		</label>
+		<label class="block text-sm font-medium">
+			Contraseña
+			<input class="mt-1 w-full rounded-md border border-slate-300 px-3 py-2" type="password" name="password" autocomplete="current-password" required/>
+		</label>
+		<button class="w-full rounded-md bg-emerald-700 px-4 py-2 font-semibold text-white hover:bg-emerald-800" type="submit">Entrar</button>
+		<a class="block text-center text-sm font-medium text-emerald-700" href="/forgot-password">¿Olvidaste tu contraseña?</a>
+	</form>
+}
+
+templ RegisterPage(data RegisterFormData, registered bool) {
+	<section class="mx-auto max-w-xl rounded-xl border border-slate-200 bg-white p-8 shadow-sm">
+		if registered {
+			<h1 class="text-2xl font-bold">Solicitud recibida</h1>
+			<div class="mt-5 rounded-lg bg-emerald-50 p-4 text-emerald-900" role="status">
+				Tu solicitud quedó en estado PENDIENTE de aprobación. Podrás iniciar sesión cuando un administrador habilite tu cuenta.
+			</div>
+			<a class="mt-6 inline-block font-medium text-emerald-700" href="/login">Ir a iniciar sesión</a>
+		} else {
+			<h1 class="text-2xl font-bold">Crear una cuenta</h1>
+			@RegisterForm(data)
+		}
+	</section>
+}
+
+templ RegisterForm(data RegisterFormData) {
+	if data.Message != "" {
+		<div class="mt-5 rounded-lg bg-red-50 p-4 text-sm text-red-800" role="alert">{ data.Message }</div>
+	}
+	<form id="register-form" class="mt-6 grid gap-4 sm:grid-cols-2" action="/register" method="post" hx-post="/register" hx-target="#register-form" hx-swap="outerHTML">
+		<label class="block text-sm font-medium">
+			Nombre
+			<input class={ inputClass(data.Errors["nombre"] != "") } name="nombre" autocomplete="given-name" value={ data.Nombre } aria-invalid={ data.Errors["nombre"] != "" } required/>
+			if data.Errors["nombre"] != "" {
+				<span class="mt-1 block text-xs text-red-700">{ data.Errors["nombre"] }</span>
+			}
+		</label>
+		<label class="block text-sm font-medium">
+			Apellido
+			<input class={ inputClass(data.Errors["apellido"] != "") } name="apellido" autocomplete="family-name" value={ data.Apellido } aria-invalid={ data.Errors["apellido"] != "" } required/>
+			if data.Errors["apellido"] != "" {
+				<span class="mt-1 block text-xs text-red-700">{ data.Errors["apellido"] }</span>
+			}
+		</label>
+		<label class="block text-sm font-medium sm:col-span-2">
+			Email
+			<input class={ inputClass(data.Errors["email"] != "") } type="email" name="email" autocomplete="email" value={ data.Email } aria-invalid={ data.Errors["email"] != "" } required/>
+			if data.Errors["email"] != "" {
+				<span class="mt-1 block text-xs text-red-700">{ data.Errors["email"] }</span>
+			}
+		</label>
+		<label class="block text-sm font-medium sm:col-span-2">
+			Número de documento (sin puntos ni espacios)
+			<input class={ inputClass(data.Errors["nro_documento"] != "") } name="nro_documento" autocomplete="off" inputmode="numeric" pattern="[0-9]+" value={ data.NroDocumento } aria-invalid={ data.Errors["nro_documento"] != "" } required/>
+			if data.Errors["nro_documento"] != "" {
+				<span class="mt-1 block text-xs text-red-700">{ data.Errors["nro_documento"] }</span>
+			}
+		</label>
+		<label class="block text-sm font-medium sm:col-span-2">
+			Institución
+			<input class={ inputClass(data.Errors["institucion"] != "") } name="institucion" autocomplete="organization" value={ data.Institucion } aria-invalid={ data.Errors["institucion"] != "" } required/>
+			if data.Errors["institucion"] != "" {
+				<span class="mt-1 block text-xs text-red-700">{ data.Errors["institucion"] }</span>
+			}
+		</label>
+		<label class="block text-sm font-medium">
+			Contraseña
+			<input class={ inputClass(data.Errors["password"] != "") } type="password" name="password" minlength="8" autocomplete="new-password" aria-invalid={ data.Errors["password"] != "" } required/>
+			if data.Errors["password"] != "" {
+				<span class="mt-1 block text-xs text-red-700">{ data.Errors["password"] }</span>
+			}
+		</label>
+		<label class="block text-sm font-medium">
+			Repetir contraseña
+			<input class={ inputClass(data.Errors["password_repeat"] != "") } type="password" name="password_repeat" minlength="8" autocomplete="new-password" aria-invalid={ data.Errors["password_repeat"] != "" } required/>
+			if data.Errors["password_repeat"] != "" {
+				<span class="mt-1 block text-xs text-red-700">{ data.Errors["password_repeat"] }</span>
+			}
+		</label>
+		<p class="text-xs text-slate-500 sm:col-span-2">Usa al menos 8 caracteres e incluye mayúsculas, minúsculas y números.</p>
+		<button class="rounded-md bg-emerald-700 px-4 py-2 font-semibold text-white hover:bg-emerald-800 sm:col-span-2" type="submit">Enviar solicitud</button>
+	</form>
+}
+
+templ ForgotPasswordPage(data RecoveryFormData) {
+	<section class="mx-auto max-w-md rounded-xl border border-slate-200 bg-white p-8 shadow-sm">
+		<h1 class="text-2xl font-bold">Recuperar contraseña</h1>
+		if data.Message != "" {
+			<div class={ recoveryMessageClass(data.IsError) } role={ recoveryRole(data.IsError) }>{ data.Message }</div>
+		}
+		<form class="mt-6 space-y-4" action="/forgot-password" method="post">
+			<label class="block text-sm font-medium">
+				Email
+				<input class="mt-1 w-full rounded-md border border-slate-300 px-3 py-2" type="email" name="email" autocomplete="email" value={ data.Email } required/>
+			</label>
+			<button class="w-full rounded-md bg-emerald-700 px-4 py-2 font-semibold text-white hover:bg-emerald-800" type="submit">Enviar enlace de recuperación</button>
+		</form>
+		<a class="mt-5 inline-block text-sm font-medium text-emerald-700" href="/login">Volver a iniciar sesión</a>
+	</section>
+}
+
+templ ResetPasswordPage(data ResetPasswordFormData) {
+	<section class="mx-auto max-w-md rounded-xl border border-slate-200 bg-white p-8 shadow-sm">
+		<h1 class="text-2xl font-bold">Crear una nueva contraseña</h1>
+		if data.Message != "" {
+			<div class={ recoveryMessageClass(data.IsError) } role={ recoveryRole(data.IsError) }>{ data.Message }</div>
+		}
+		<div id="reset-token-warning" class="mt-5 hidden rounded-lg bg-amber-50 p-4 text-sm text-amber-900" role="alert">
+			El enlace de recuperación no contiene un token válido. Solicita un nuevo enlace.
+		</div>
+		<form id="reset-password-form" class="mt-6 space-y-4" action="/reset-password" method="post">
+			<input type="hidden" name="access_token" id="access_token"/>
+			<label class="block text-sm font-medium">
+				Nueva contraseña
+				<input class="mt-1 w-full rounded-md border border-slate-300 px-3 py-2" type="password" name="password" minlength="8" autocomplete="new-password" required/>
+			</label>
+			<label class="block text-sm font-medium">
+				Repetir contraseña
+				<input class="mt-1 w-full rounded-md border border-slate-300 px-3 py-2" type="password" name="password_repeat" minlength="8" autocomplete="new-password" required/>
+			</label>
+			<p class="text-xs text-slate-500">Usa al menos 8 caracteres e incluye mayúsculas, minúsculas y números.</p>
+			<button id="reset-password-submit" class="w-full rounded-md bg-emerald-700 px-4 py-2 font-semibold text-white hover:bg-emerald-800" type="submit">Guardar contraseña</button>
+		</form>
+		<script>
+			const params = new URLSearchParams(window.location.hash.slice(1));
+			const token = params.get("access_token") || new URLSearchParams(window.location.search).get("access_token") || "";
+			document.getElementById("access_token").value = token;
+			if (!token) {
+				document.getElementById("reset-token-warning").classList.remove("hidden");
+				document.getElementById("reset-password-submit").disabled = true;
+			}
+		</script>
+	</section>
+}
+
+func recoveryMessageClass(isError bool) string {
+	if isError {
+		return "mt-5 rounded-lg bg-red-50 p-4 text-sm text-red-800"
+	}
+	return "mt-5 rounded-lg bg-emerald-50 p-4 text-sm text-emerald-900"
+}
+
+func recoveryRole(isError bool) string {
+	if isError {
+		return "alert"
+	}
+	return "status"
+}

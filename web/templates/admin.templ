@@ -1,0 +1,89 @@
+package templates
+
+type AdminUser struct {
+	ID          string
+	Nombre      string
+	Apellido    string
+	Email       string
+	Institucion string
+	Rol         string
+	Estado      string
+}
+
+type AdminUsersData struct {
+	Users  []AdminUser
+	State  string
+	Query  string
+}
+
+templ AdminUsersPage(data AdminUsersData) {
+	<section>
+		<h1 class="text-3xl font-bold">Gestión de usuarios</h1>
+		<p class="mt-2 text-slate-600">Filtra las solicitudes y administra roles y estados.</p>
+		<form class="mt-6 flex flex-wrap items-end gap-4" hx-get="/admin/usuarios" hx-trigger="change, keyup changed delay:300ms" hx-target="#users-table" hx-swap="outerHTML">
+			<label class="text-sm font-medium">
+				Estado
+				<select class="mt-1 block rounded-md border border-slate-300 bg-white px-3 py-2" name="estado">
+					<option value="" selected?={ data.State == "" }>Todos</option>
+					<option value="PENDIENTE" selected?={ data.State == "PENDIENTE" }>Pendiente</option>
+					<option value="HABILITADO" selected?={ data.State == "HABILITADO" }>Habilitado</option>
+					<option value="BLOQUEADO" selected?={ data.State == "BLOQUEADO" }>Bloqueado</option>
+					<option value="RECHAZADO" selected?={ data.State == "RECHAZADO" }>Rechazado</option>
+				</select>
+			</label>
+			<label class="text-sm font-medium">
+				Buscar
+				<input class="mt-1 block rounded-md border border-slate-300 px-3 py-2" type="search" name="q" value={ data.Query } placeholder="Nombre, email o documento"/>
+			</label>
+			<button class="rounded-md border border-slate-300 px-3 py-2 text-sm hover:bg-slate-100" type="submit">Filtrar</button>
+		</form>
+		@AdminUsersTable(data)
+	</section>
+}
+
+templ AdminUsersTable(data AdminUsersData) {
+	<div id="users-table" class="mt-6 overflow-x-auto rounded-xl border border-slate-200 bg-white shadow-sm">
+		<table class="w-full min-w-[900px] text-left text-sm">
+			<thead class="bg-slate-100 text-slate-600">
+				<tr>
+					<th class="px-4 py-3 font-medium">Usuario</th>
+					<th class="px-4 py-3 font-medium">Institución</th>
+					<th class="px-4 py-3 font-medium">Estado</th>
+					<th class="px-4 py-3 font-medium">Rol</th>
+					<th class="px-4 py-3 font-medium">Acción</th>
+				</tr>
+			</thead>
+			<tbody>
+				if len(data.Users) == 0 {
+					<tr><td class="px-4 py-6 text-center text-slate-500" colspan="5">No hay usuarios para mostrar.</td></tr>
+				}
+				for _, user := range data.Users {
+					<tr class="border-t border-slate-100">
+						<td class="px-4 py-3">
+							<div class="font-medium">{ user.Nombre } { user.Apellido }</div>
+							<div class="text-slate-500">{ user.Email }</div>
+						</td>
+						<td class="px-4 py-3">{ user.Institucion }</td>
+						<td class="px-4 py-3">{ user.Estado }</td>
+						<td class="px-4 py-3">{ user.Rol }</td>
+						<td class="px-4 py-3">
+							<form class="flex items-center gap-2" action={ "/admin/usuarios/" + user.ID + "/estado" } method="post">
+								<select class="rounded border border-slate-300 px-2 py-1" name="estado" aria-label="Estado" required>
+									<option value="PENDIENTE" selected?={ user.Estado == "PENDIENTE" }>Pendiente</option>
+									<option value="HABILITADO" selected?={ user.Estado == "HABILITADO" }>Habilitado</option>
+									<option value="BLOQUEADO" selected?={ user.Estado == "BLOQUEADO" }>Bloqueado</option>
+									<option value="RECHAZADO" selected?={ user.Estado == "RECHAZADO" }>Rechazado</option>
+								</select>
+								<select class="rounded border border-slate-300 px-2 py-1" name="rol" aria-label="Rol" required>
+									<option value="USI" selected?={ user.Rol == "USI" }>USI</option>
+									<option value="ADM" selected?={ user.Rol == "ADM" }>ADM</option>
+								</select>
+								<button class="rounded bg-emerald-700 px-3 py-1 font-medium text-white hover:bg-emerald-800" type="submit">Guardar</button>
+							</form>
+						</td>
+					</tr>
+				}
+			</tbody>
+		</table>
+	</div>
+}

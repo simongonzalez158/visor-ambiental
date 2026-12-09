@@ -1,0 +1,83 @@
+package templates
+
+import "fmt"
+
+type Category struct {
+	Name        string
+	Description string
+}
+
+type Ecoregion struct {
+	ID        string
+	Name      string
+	Hectareas float64
+}
+
+type HomeData struct {
+	DatabaseConnected bool
+	Categories        []Category
+	Ecoregions        []Ecoregion
+}
+
+templ HomeContent(data HomeData) {
+	<header class="mb-10">
+		<p class="text-sm font-semibold uppercase tracking-widest text-emerald-700">Visor Ambiental</p>
+		<h1 class="mt-2 text-4xl font-bold tracking-tight">Territorio y ecorregiones de Salta</h1>
+		<p class="mt-3 max-w-2xl text-slate-600">Una vista inicial de las capas geográficas almacenadas en PostGIS.</p>
+	</header>
+	<section class="mb-10 rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
+		<h2 class="text-lg font-semibold">Conexión a PostGIS</h2>
+		<div id="database-status" hx-get="/health" hx-trigger="load, every 30s" hx-swap="innerHTML">
+			@DatabaseStatus(data.DatabaseConnected)
+		</div>
+	</section>
+	<section class="mb-10">
+		<div class="mb-4 flex items-end justify-between">
+			<div>
+				<h2 class="text-2xl font-semibold">Capas ambientales</h2>
+				<p class="mt-1 text-slate-600">Categorías disponibles en la base de datos.</p>
+			</div>
+			<span class="rounded-full bg-emerald-100 px-3 py-1 text-sm font-medium text-emerald-800">{ len(data.Categories) } categorías</span>
+		</div>
+		<div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+			for _, category := range data.Categories {
+				<article class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+					<h3 class="font-semibold">{ category.Name }</h3>
+					<p class="mt-2 text-sm text-slate-600">{ category.Description }</p>
+				</article>
+			}
+		</div>
+	</section>
+	<section>
+		<div class="mb-4 flex items-end justify-between">
+			<div>
+				<h2 class="text-2xl font-semibold">Ecorregiones</h2>
+				<p class="mt-1 text-slate-600">Capas geográficas cargadas en PostGIS.</p>
+			</div>
+			<span class="rounded-full bg-sky-100 px-3 py-1 text-sm font-medium text-sky-800">{ len(data.Ecoregions) } ecorregiones</span>
+		</div>
+		<div class="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
+			<table class="w-full text-left text-sm">
+				<thead class="bg-slate-100 text-slate-600">
+					<tr><th class="px-5 py-3 font-medium">Nombre</th><th class="px-5 py-3 font-medium">Superficie (ha)</th></tr>
+				</thead>
+				<tbody>
+					for _, ecoregion := range data.Ecoregions {
+						<tr class="border-t border-slate-100">
+							<td class="px-5 py-3 font-medium">{ ecoregion.Name }</td>
+							<td class="px-5 py-3">{ fmt.Sprintf("%.0f", ecoregion.Hectareas) }</td>
+						</tr>
+					}
+				</tbody>
+			</table>
+		</div>
+	</section>
+}
+
+templ DatabaseStatus(connected bool) {
+	if connected {
+		<div class="mt-3 flex items-center gap-2 text-emerald-700"><span class="h-2.5 w-2.5 rounded-full bg-emerald-500"></span>Conectado</div>
+	} else {
+		<div class="mt-3 flex items-center gap-2 text-red-700"><span class="h-2.5 w-2.5 rounded-full bg-red-500"></span>Sin conexión</div>
+	}
+}
