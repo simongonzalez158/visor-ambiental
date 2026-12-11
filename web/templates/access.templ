@@ -9,21 +9,23 @@ templ LoginPage(data LoginFormData) {
 }
 
 templ LoginForm(data LoginFormData) {
-	if data.Message != "" {
-		<div class="mt-5 rounded-lg bg-amber-50 p-4 text-sm text-amber-900" role="alert">{ data.Message }</div>
-	}
-	<form id="login-form" class="mt-6 space-y-4" action="/login" method="post" hx-post="/login" hx-target="#login-form" hx-swap="outerHTML">
-		<label class="block text-sm font-medium">
-			Email
-			<input class="mt-1 w-full rounded-md border border-slate-300 px-3 py-2" type="email" name="email" autocomplete="email" value={ data.Email } required/>
-		</label>
-		<label class="block text-sm font-medium">
-			Contraseña
-			<input class="mt-1 w-full rounded-md border border-slate-300 px-3 py-2" type="password" name="password" autocomplete="current-password" required/>
-		</label>
-		<button class="w-full rounded-md bg-emerald-700 px-4 py-2 font-semibold text-white hover:bg-emerald-800" type="submit">Entrar</button>
-		<a class="block text-center text-sm font-medium text-emerald-700" href="/forgot-password">¿Olvidaste tu contraseña?</a>
-	</form>
+	<div id="login-form-container">
+		if data.Message != "" {
+			<div class="mt-5 rounded-lg bg-amber-50 p-4 text-sm text-amber-900" role="alert">{ data.Message }</div>
+		}
+		<form id="login-form" class="mt-6 space-y-4" action="/login" method="post" hx-post="/login" hx-target="#login-form-container" hx-swap="outerHTML">
+			<label class="block text-sm font-medium">
+				Email
+				<input class="mt-1 w-full rounded-md border border-slate-300 px-3 py-2" type="email" name="email" autocomplete="email" value={ data.Email } required/>
+			</label>
+			<label class="block text-sm font-medium">
+				Contraseña
+				<input class="mt-1 w-full rounded-md border border-slate-300 px-3 py-2" type="password" name="password" autocomplete="current-password" required/>
+			</label>
+			<button class="w-full rounded-md bg-emerald-700 px-4 py-2 font-semibold text-white hover:bg-emerald-800" type="submit">Entrar</button>
+			<a class="block text-center text-sm font-medium text-emerald-700" href="/forgot-password">¿Olvidaste tu contraseña?</a>
+		</form>
+	</div>
 }
 
 templ RegisterPage(data RegisterFormData, registered bool) {

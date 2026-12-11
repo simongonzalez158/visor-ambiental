@@ -162,11 +162,12 @@ func (h *Handler) pointsLayer(w http.ResponseWriter, r *http.Request) {
 		       NULLIF(CONCAT_WS('-', NULLIF(p.ano, ''), NULLIF(p.mes, '')), ''),
 		       p.estado::text, c.nombre, s.id, s.nombre,
 		       CASE WHEN s.color_hex ~ '^#[[:xdigit:]]{6}$' THEN s.color_hex ELSE '#10B981' END,
-		       e.id, e.nombre, ST_AsGeoJSON(p.geom)
+		       p.ecorregion_id, COALESCE(NULLIF(BTRIM(e.nombre), ''), 'Ecorregión no disponible'),
+		       ST_AsGeoJSON(p.geom)
 		FROM public.puntos p
 		JOIN public.subcategorias s ON s.id = p.subcategoria_id
 		JOIN public.categorias c ON c.id = p.categoria_id
-		JOIN public.ecorregiones e ON e.id = p.ecorregion_id
+		LEFT JOIN public.ecorregiones e ON p.ecorregion_id = e.id
 		WHERE `+where+`
 		ORDER BY p.id`, args...)
 	if err != nil {

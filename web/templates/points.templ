@@ -1,0 +1,466 @@
+package templates
+
+import "strconv"
+
+templ PointFormPage(data PointFormData) {
+	<link href="https://unpkg.com/maplibre-gl@5.6.2/dist/maplibre-gl.css" rel="stylesheet"/>
+	<script src="https://unpkg.com/maplibre-gl@5.6.2/dist/maplibre-gl.js" defer></script>
+	<section class="mx-auto max-w-4xl rounded-xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
+		<div class="mb-6 flex items-center justify-between gap-4">
+			<div>
+				<a href="/puntos" class="text-sm text-emerald-700 hover:underline">← Gestión de Puntos</a>
+				if data.ID == 0 {
+					<h1 class="mt-2 text-2xl font-bold">Nuevo punto ambiental</h1>
+				} else {
+					<h1 class="mt-2 text-2xl font-bold">Editar punto ambiental</h1>
+				}
+			</div>
+		</div>
+		if data.Message != "" {
+			<div class="mb-5 rounded-lg bg-red-50 p-4 text-sm text-red-800" role="alert">{ data.Message }</div>
+		}
+		<form action={ data.Action } method="post" class="space-y-6">
+			<fieldset disabled?={ data.ReadOnly } class="space-y-6 disabled:opacity-80">
+				<div class="grid gap-4 sm:grid-cols-2">
+					<label class="text-sm font-medium">Geometría descriptiva
+						<select name="tipo_geo" required class="mt-1 w-full rounded-md border border-slate-300 px-3 py-2">
+							for _, kind := range []string{"Punto", "Transecta", "Área"} {
+								<option value={ kind } selected?={ data.TipoGeo == kind || (data.TipoGeo == "" && kind == "Punto") }>{ kind }</option>
+							}
+						</select>
+						<span class="mt-1 block text-xs text-slate-500">La ubicación espacial se guarda siempre como un único punto.</span>
+					</label>
+					<label class="text-sm font-medium">Categoría
+						<select name="categoria_id" required class="mt-1 w-full rounded-md border border-slate-300 px-3 py-2"
+							hx-get="/puntos/subcategorias" hx-target="#point-subcategories" hx-trigger="change" hx-include="this"
+							onchange="const subcategories=document.getElementById('point-subcategories');subcategories.replaceChildren(new Option('Seleccioná una subcategoría',''));subcategories.disabled=!this.value">
+							<option value="">Seleccioná una categoría</option>
+							for _, option := range data.Categories {
+								<option value={ strconv.Itoa(option.ID) } selected?={ data.CategoriaID == option.ID }>{ option.Name }</option>
+							}
+						</select>
+					</label>
+					<label class="text-sm font-medium">Subcategoría
+						<select id="point-subcategories" name="subcategoria_id" required disabled?={ data.CategoriaID == 0 } class="mt-1 w-full rounded-md border border-slate-300 px-3 py-2">
+							<option value="">Seleccioná una subcategoría</option>
+							for _, option := range data.Subcategories {
+								<option value={ strconv.Itoa(option.ID) } selected?={ data.SubcategoriaID == option.ID }>{ option.Name }</option>
+							}
+						</select>
+					</label>
+					<label class="text-sm font-medium sm:col-span-2">Título
+						<input name="titulo" required maxlength="255" value={ data.Titulo } class="mt-1 w-full rounded-md border border-slate-300 px-3 py-2"/>
+					</label>
+					<label class="text-sm font-medium sm:col-span-2">Descripción
+						<textarea name="descripcion" required rows="4" class="mt-1 w-full rounded-md border border-slate-300 px-3 py-2">{ data.Descripcion }</textarea>
+					</label>
+					<label class="text-sm font-medium">Altura (m.s.n.m.)
+						<input type="number" step="any" name="altura" value={ data.Altura } class="mt-1 w-full rounded-md border border-slate-300 px-3 py-2"/>
+					</label>
+					<label class="text-sm font-medium">Fuente
+						<input name="fuente" value={ data.Fuente } class="mt-1 w-full rounded-md border border-slate-300 px-3 py-2"/>
+					</label>
+					<label class="text-sm font-medium sm:col-span-2">Web
+						<input type="url" name="web" value={ data.Web } placeholder="https://" class="mt-1 w-full rounded-md border border-slate-300 px-3 py-2"/>
+					</label>
+					<label class="text-sm font-medium">Mes de relevamiento
+						<select name="mes" class="mt-1 w-full rounded-md border border-slate-300 px-3 py-2">
+							<option value="">Sin especificar</option>
+							for month := 1; month <= 12; month++ {
+								<option value={ strconv.Itoa(month) } selected?={ data.Mes == strconv.Itoa(month) }>{ strconv.Itoa(month) }</option>
+							}
+						</select>
+					</label>
+					<label class="text-sm font-medium">Año de relevamiento
+						<input type="number" name="ano" min="1900" max="2200" value={ data.Ano } class="mt-1 w-full rounded-md border border-slate-300 px-3 py-2"/>
+					</label>
+				</div>
+				<section>
+					<h2 class="font-semibold">Coordenadas del relevamiento</h2>
+					<p class="mt-1 text-sm text-slate-600">Hacé clic en el mapa o ingresá latitud y longitud. El punto debe estar dentro de Salta.</p>
+					<div class="mt-3 grid gap-4 sm:grid-cols-2">
+						<label class="text-sm font-medium">Latitud
+							<input id="point-lat" type="number" name="lat" min="-90" max="90" step="any" required value={ data.Lat } class="mt-1 w-full rounded-md border border-slate-300 px-3 py-2"/>
+						</label>
+						<label class="text-sm font-medium">Longitud
+							<input id="point-lng" type="number" name="lng" min="-180" max="180" step="any" required value={ data.Lng } class="mt-1 w-full rounded-md border border-slate-300 px-3 py-2"/>
+						</label>
+					</div>
+					<div id="point-map" class="mt-3 h-80 overflow-hidden rounded-lg border border-slate-300" data-lat={ data.Lat } data-lng={ data.Lng }></div>
+				</section>
+				<section>
+					<div class="flex flex-wrap items-center justify-between gap-3">
+						<div>
+							<h2 class="font-semibold">Avistamientos</h2>
+							<p class="text-sm text-slate-600">Opcionales. Si agregás una fila, fecha y descripción son obligatorias.</p>
+						</div>
+						<button id="add-sighting" type="button" class="rounded-md border border-emerald-700 px-3 py-2 text-sm font-semibold text-emerald-800 hover:bg-emerald-50">+ Agregar avistamiento</button>
+					</div>
+					<div id="sightings" class="mt-3 space-y-3">
+						for _, sighting := range data.Avistamientos {
+							@SightingFields(sighting)
+						}
+					</div>
+				</section>
+			</fieldset>
+			if len(data.Errors) > 0 {
+				<ul class="rounded-lg bg-red-50 p-4 text-sm text-red-800" role="alert">
+					for _, message := range data.Errors {
+						<li>{ message }</li>
+					}
+				</ul>
+			}
+			<div class="flex flex-wrap gap-3">
+				if !data.ReadOnly {
+					<button class="rounded-md bg-emerald-700 px-5 py-2 font-semibold text-white hover:bg-emerald-800" type="submit">Guardar punto</button>
+				}
+				<a href="/puntos" class="rounded-md border border-slate-300 px-5 py-2 font-semibold hover:bg-slate-50">Cancelar</a>
+			</div>
+		</form>
+	</section>
+	<script>
+		window.addEventListener('DOMContentLoaded', () => {
+			const mapElement = document.getElementById('point-map');
+			if (!mapElement || typeof maplibregl === 'undefined') return;
+			const latInput = document.getElementById('point-lat');
+			const lngInput = document.getElementById('point-lng');
+			const map = new maplibregl.Map({
+				container: mapElement,
+				center: [-65.41, -24.79],
+				zoom: 6.5,
+				style: {
+					version: 8,
+					sources: {'argenmap': {type: 'raster', tiles: ['https://wms.ign.gob.ar/geoserver/gwc/service/tms/1.0.0/capabaseargenmap@EPSG%3A3857@png/{z}/{x}/{y}.png'], tileSize: 256, scheme: 'tms', attribution: 'IGN Argentina - Argenmap'}},
+					layers: [{id: 'argenmap', type: 'raster', source: 'argenmap'}]
+				}
+			});
+			map.addControl(new maplibregl.NavigationControl(), 'top-right');
+			const marker = new maplibregl.Marker({color: '#047857', draggable: true});
+			let markerAdded = false;
+			const placeMarker = (coordinates) => {
+				marker.setLngLat(coordinates);
+				if (!markerAdded) {
+					marker.addTo(map);
+					markerAdded = true;
+				}
+			};
+			const updateInputsFromMarker = () => {
+				const coordinates = marker.getLngLat();
+				latInput.value = coordinates.lat.toFixed(7);
+				lngInput.value = coordinates.lng.toFixed(7);
+			};
+			marker.on('dragend', updateInputsFromMarker);
+			map.on('click', (e) => {
+				if (!markerAdded) {
+					marker.setLngLat(e.lngLat).addTo(map);
+					markerAdded = true;
+				} else {
+					marker.setLngLat(e.lngLat);
+				}
+				updateInputsFromMarker();
+			});
+			const updateFromInputs = () => {
+				if (latInput.value === '' || lngInput.value === '') return;
+				const lat = Number(latInput.value);
+				const lng = Number(lngInput.value);
+				if (!Number.isFinite(lat) || !Number.isFinite(lng) || lat < -90 || lat > 90 || lng < -180 || lng > 180) return;
+				placeMarker([lng, lat]);
+				if (map.isStyleLoaded()) map.flyTo({center: [lng, lat], zoom: Math.max(map.getZoom(), 11)});
+			};
+			latInput.addEventListener('input', updateFromInputs);
+			lngInput.addEventListener('input', updateFromInputs);
+			map.on('load', () => {
+				map.addSource('point-ecoregions', {type: 'geojson', data: '/api/capas/ecorregiones'});
+				map.addLayer({
+					id: 'point-ecoregions-fill',
+					type: 'fill',
+					source: 'point-ecoregions',
+					paint: {
+						'fill-color': ['match', ['get', 'source_id'],
+							'altos-andes', '#64748B',
+							'puna', '#8B5CF6',
+							'yungas', '#16A34A',
+							'chaco-seco', '#F59E0B',
+							'monte-de-sierras-y-bolsones', '#EA580C',
+							'#94A3B8'],
+						'fill-opacity': 0.25
+					}
+				});
+				map.addLayer({
+					id: 'point-ecoregions-outline',
+					type: 'line',
+					source: 'point-ecoregions',
+					paint: {'line-color': '#334155', 'line-width': 1, 'line-opacity': 0.45}
+				});
+				map.addSource('point-salta-boundary', {type: 'geojson', data: '/api/capas/salta'});
+				map.addLayer({
+					id: 'point-salta-fill',
+					type: 'fill',
+					source: 'point-salta-boundary',
+					paint: {'fill-color': '#047857', 'fill-opacity': 0.04}
+				});
+				map.addLayer({
+					id: 'point-salta-outline',
+					type: 'line',
+					source: 'point-salta-boundary',
+					paint: {'line-color': '#047857', 'line-width': 3, 'line-opacity': 0.95}
+				});
+				const lat = Number(mapElement.dataset.lat);
+				const lng = Number(mapElement.dataset.lng);
+				if (mapElement.dataset.lat && mapElement.dataset.lng) {
+					placeMarker([lng, lat]);
+					map.flyTo({center: [lng, lat], zoom: Math.max(map.getZoom(), 11)});
+				}
+			});
+
+			document.getElementById('add-sighting')?.addEventListener('click', () => {
+				const row = document.createElement('div');
+				row.className = 'sighting-row grid gap-3 rounded-lg border border-slate-200 p-3 sm:grid-cols-3';
+				row.innerHTML = `<label class="text-sm font-medium">Fecha<input type="date" name="av_fecha" required class="mt-1 w-full rounded-md border border-slate-300 px-3 py-2"></label><label class="text-sm font-medium sm:col-span-2">Descripción<textarea name="av_descripcion" required rows="2" class="mt-1 w-full rounded-md border border-slate-300 px-3 py-2"></textarea></label><label class="text-sm font-medium">N.º de taxones (opcional)<input type="number" min="0" name="av_nro_taxones" class="mt-1 w-full rounded-md border border-slate-300 px-3 py-2"></label><button type="button" class="remove-sighting self-end rounded-md px-3 py-2 text-sm text-red-700 hover:bg-red-50">Quitar fila</button>`;
+				row.querySelector('.remove-sighting').addEventListener('click', () => row.remove());
+				document.getElementById('sightings').appendChild(row);
+			});
+			document.querySelectorAll('.remove-sighting').forEach((button) => button.addEventListener('click', () => button.closest('.sighting-row').remove()));
+		});
+	</script>
+}
+
+templ SightingFields(sighting PointSighting) {
+	<div class="sighting-row grid gap-3 rounded-lg border border-slate-200 p-3 sm:grid-cols-3">
+		<label class="text-sm font-medium">Fecha<input type="date" name="av_fecha" value={ sighting.Fecha } required class="mt-1 w-full rounded-md border border-slate-300 px-3 py-2"/></label>
+		<label class="text-sm font-medium sm:col-span-2">Descripción<textarea name="av_descripcion" required rows="2" class="mt-1 w-full rounded-md border border-slate-300 px-3 py-2">{ sighting.Descripcion }</textarea></label>
+		<label class="text-sm font-medium">N.º de taxones (opcional)<input type="number" min="0" name="av_nro_taxones" value={ sighting.NroTaxones } class="mt-1 w-full rounded-md border border-slate-300 px-3 py-2"/></label>
+		<button type="button" class="remove-sighting self-end rounded-md px-3 py-2 text-sm text-red-700 hover:bg-red-50">Quitar fila</button>
+	</div>
+}
+
+templ SubcategoryOptions(data []PointSubcategory, selectedID int) {
+	<option value="">Seleccioná una subcategoría</option>
+	for _, option := range data {
+		<option value={ strconv.Itoa(option.ID) } selected?={ option.ID == selectedID }>{ option.Name }</option>
+	}
+}
+
+templ PointsListPage(data PointsListData) {
+	<section>
+		<div class="mb-6 flex flex-wrap items-end justify-between gap-4">
+			<div><h1 class="text-2xl font-bold">Gestión de Puntos</h1><p class="mt-1 text-sm text-slate-600">Consultá y administrá los puntos ambientales.</p></div>
+			<a href="/puntos/nuevo" class="rounded-md bg-emerald-700 px-4 py-2 font-semibold text-white hover:bg-emerald-800">+ Nuevo Punto</a>
+		</div>
+		<form action="/puntos" method="get" hx-get="/puntos" hx-target="#point-results" hx-trigger="change, keyup changed delay:350ms from:#point-search" hx-push-url="true" class="mb-5 grid gap-3 rounded-xl border border-slate-200 bg-white p-4 sm:grid-cols-2 lg:grid-cols-4">
+			<label class="text-sm font-medium">Estado
+				<select name="estado" class="mt-1 w-full rounded-md border border-slate-300 px-3 py-2">
+					for _, state := range []string{"TODOS", "PENDIENTE", "APROBADO", "RECHAZADO", "DENUNCIADO"} {
+						<option value={ state } selected?={ data.State == state || (data.State == "" && state == "TODOS") }>{ state }</option>
+					}
+				</select>
+			</label>
+			<label class="text-sm font-medium">Categoría
+				<select name="categoria_id" class="mt-1 w-full rounded-md border border-slate-300 px-3 py-2" hx-get="/puntos/subcategorias" hx-target="#point-list-subcategories" hx-trigger="change" hx-include="this" onchange="const subcategories=document.getElementById('point-list-subcategories');subcategories.replaceChildren(new Option('Todas',''));subcategories.disabled=!this.value">
+					<option value="">Todas</option>
+					for _, option := range data.Categories {
+						<option value={ strconv.Itoa(option.ID) } selected?={ data.CategoriaID == option.ID }>{ option.Name }</option>
+					}
+				</select>
+			</label>
+			<label class="text-sm font-medium">Subcategoría
+				<select id="point-list-subcategories" name="subcategoria_id" class="mt-1 w-full rounded-md border border-slate-300 px-3 py-2" disabled?={ data.CategoriaID == 0 }>
+					<option value="">Todas</option>
+					for _, option := range data.Subcategories {
+						<option value={ strconv.Itoa(option.ID) } selected?={ data.SubcatID == option.ID }>{ option.Name }</option>
+					}
+				</select>
+			</label>
+			<label class="text-sm font-medium">Ecorregión
+				<select name="ecorregion_id" class="mt-1 w-full rounded-md border border-slate-300 px-3 py-2">
+					<option value="">Todas</option>
+					for _, option := range data.Ecoregions {
+						<option value={ strconv.Itoa(option.ID) } selected?={ data.EcoregionID == option.ID }>{ option.Name }</option>
+					}
+				</select>
+			</label>
+			<label class="text-sm font-medium">Fecha desde<input type="date" name="desde" value={ data.Desde } class="mt-1 w-full rounded-md border border-slate-300 px-3 py-2"/></label>
+			<label class="text-sm font-medium">Fecha hasta<input type="date" name="hasta" value={ data.Hasta } class="mt-1 w-full rounded-md border border-slate-300 px-3 py-2"/></label>
+			if data.Admin {
+				<label class="text-sm font-medium">Usuario
+					<select name="usuario_id" class="mt-1 w-full rounded-md border border-slate-300 px-3 py-2">
+						<option value="">Todos</option>
+						for _, option := range data.Users {
+							<option value={ option.ID } selected?={ data.UsuarioID == option.ID }>{ option.Name }</option>
+						}
+					</select>
+				</label>
+			}
+			<label class="text-sm font-medium lg:col-span-2">Buscar texto
+				<input id="point-search" type="search" name="q" value={ data.Query } placeholder="Título o descripción" class="mt-1 w-full rounded-md border border-slate-300 px-3 py-2"/>
+			</label>
+		</form>
+		<div id="point-results">
+			@PointsTable(data)
+		</div>
+	</section>
+}
+
+templ PointsTable(data PointsListData) {
+	<div class="overflow-x-auto rounded-xl border border-slate-200 bg-white shadow-sm">
+		<table class="min-w-full divide-y divide-slate-200 text-left text-sm">
+			<thead class="bg-slate-50 text-xs uppercase text-slate-600"><tr><th class="px-4 py-3">Punto</th><th class="px-4 py-3">Categoría</th><th class="px-4 py-3">Estado</th><th class="px-4 py-3">Carga</th><th class="px-4 py-3">Autor</th><th class="px-4 py-3">Acciones</th></tr></thead>
+			<tbody class="divide-y divide-slate-100">
+				for _, item := range data.Items {
+					@PointListRow(item, data.Admin)
+				}
+				if len(data.Items) == 0 {
+					<tr><td colspan="6" class="px-4 py-8 text-center text-slate-500">No se encontraron puntos.</td></tr>
+				}
+			</tbody>
+		</table>
+	</div>
+	<div class="mt-4 flex items-center justify-between text-sm">
+		<span>{ strconv.Itoa(data.Total) } resultados · página { strconv.Itoa(data.Page) } de { strconv.Itoa(data.Pages) }</span>
+		<div class="flex gap-2">
+			if data.PreviousURL != "" {
+				<a href={ data.PreviousURL } hx-get={ data.PreviousURL } hx-target="#point-results" class="rounded border border-slate-300 px-3 py-2 hover:bg-white">← Anterior</a>
+			}
+			if data.NextURL != "" {
+				<a href={ data.NextURL } hx-get={ data.NextURL } hx-target="#point-results" class="rounded border border-slate-300 px-3 py-2 hover:bg-white">Siguiente →</a>
+			}
+		</div>
+	</div>
+}
+
+templ PointListRow(item PointListItem, admin bool) {
+	<tr>
+		<td class="px-4 py-3 font-medium"><a class="text-emerald-800 hover:underline" href={ "/puntos/" + strconv.Itoa(item.ID) }>{ item.Titulo }</a></td>
+		<td class="px-4 py-3">{ item.Categoria }<span class="block text-xs text-slate-500">{ item.Subcategoria }</span></td>
+		<td class="px-4 py-3">{ item.Estado }</td><td class="whitespace-nowrap px-4 py-3">{ item.CreadoEn }</td><td class="px-4 py-3">{ item.Autor }</td>
+		<td class="px-4 py-3"><div class="flex flex-wrap gap-2">
+			if item.CanEdit {
+				<a class="text-blue-700 hover:underline" href={ "/puntos/" + strconv.Itoa(item.ID) + "/editar" }>Editar</a>
+			}
+			if item.CanReport {
+				<a class="text-red-700 hover:underline" href={ "/puntos/" + strconv.Itoa(item.ID) + "/denunciar" }>Denunciar</a>
+			}
+			if item.CanDelete {
+				<form action={ "/puntos/" + strconv.Itoa(item.ID) + "/eliminar" } method="post" onsubmit="return confirm('¿Eliminar este punto? Esta acción no se puede deshacer.');">
+					<button class="text-red-800 hover:underline" type="submit">Eliminar</button>
+				</form>
+			}
+			if admin && item.Estado == "PENDIENTE" {
+				<form action={ "/admin/puntos/" + strconv.Itoa(item.ID) + "/estado" } method="post" hx-post={ "/admin/puntos/" + strconv.Itoa(item.ID) + "/estado" } hx-target="closest tr" hx-swap="outerHTML" class="flex gap-1">
+					<input type="hidden" name="estado" value="APROBADO"/><button class="text-emerald-800 hover:underline" type="submit">Aprobar</button>
+				</form>
+				<a class="text-amber-800 hover:underline" href={ "/puntos/" + strconv.Itoa(item.ID) }>Revisar</a>
+			}
+		</div></td>
+	</tr>
+}
+
+templ PointDetailPage(data PointDetailData) {
+	<link href="https://unpkg.com/maplibre-gl@5.6.2/dist/maplibre-gl.css" rel="stylesheet"/>
+	<script src="https://unpkg.com/maplibre-gl@5.6.2/dist/maplibre-gl.js" defer></script>
+	<article class="space-y-6">
+		<div class="flex flex-wrap items-start justify-between gap-4">
+			<div><a href="/puntos" class="text-sm text-emerald-700 hover:underline">← Gestión de Puntos</a><h1 class="mt-2 text-3xl font-bold">{ data.Titulo }</h1><p class="mt-2 text-sm text-slate-600">{ data.Categoria } · { data.Subcategoria } · { data.Estado }</p></div>
+			<div class="flex flex-wrap gap-2">
+				if data.CanEdit {
+					<a class="rounded-md border border-slate-300 px-3 py-2 text-sm font-semibold hover:bg-white" href={ "/puntos/" + strconv.Itoa(data.ID) + "/editar" }>Editar</a>
+				}
+				if data.CanReport {
+					<a class="rounded-md border border-red-300 px-3 py-2 text-sm font-semibold text-red-700 hover:bg-red-50" href={ "/puntos/" + strconv.Itoa(data.ID) + "/denunciar" }>Denunciar</a>
+				}
+				if data.CanDelete {
+					<form action={ "/puntos/" + strconv.Itoa(data.ID) + "/eliminar" } method="post" onsubmit="return confirm('¿Eliminar este punto? Esta acción no se puede deshacer.');"><button class="rounded-md border border-red-300 px-3 py-2 text-sm font-semibold text-red-700" type="submit">Eliminar</button></form>
+				}
+			</div>
+		</div>
+		if data.Message != "" {
+			<div class="rounded-lg bg-red-50 p-4 text-sm text-red-800" role="alert">{ data.Message }</div>
+		}
+		if data.Estado == "DENUNCIADO" && data.LastReport != "" {
+			<aside class="rounded-lg border border-red-300 bg-red-50 p-4 text-red-900"><h2 class="font-bold">Última denuncia</h2><p class="mt-1 whitespace-pre-line">{ data.LastReport }</p></aside>
+		}
+		<div class="grid gap-5 lg:grid-cols-2">
+			<section class="rounded-xl border border-slate-200 bg-white p-5">
+				<h2 class="text-lg font-semibold">Información del relevamiento</h2>
+				<dl class="mt-5 grid grid-cols-2 gap-4 text-sm">
+					<div class="col-span-2"><dt class="text-xs text-slate-500">Descripción</dt><dd class="mt-1 whitespace-pre-line">{ data.Descripcion }</dd></div>
+					<div><dt class="text-xs text-slate-500">Tipo de geometría</dt><dd>{ data.TipoGeo }</dd></div><div><dt class="text-xs text-slate-500">Coordenadas</dt><dd>{ strconv.FormatFloat(data.Lat, 'f', 6, 64) }, { strconv.FormatFloat(data.Lng, 'f', 6, 64) }</dd></div>
+					<div><dt class="text-xs text-slate-500">Ecorregión</dt><dd>{ data.Ecoregion }</dd></div><div><dt class="text-xs text-slate-500">Altura (m.s.n.m.)</dt><dd>{ data.Altura }</dd></div>
+					<div><dt class="text-xs text-slate-500">Fuente</dt><dd>{ data.Fuente }</dd></div><div><dt class="text-xs text-slate-500">Web</dt><dd><a class="break-all text-emerald-700 underline" href={ data.Web } target="_blank" rel="noopener noreferrer">{ data.Web }</a></dd></div>
+					<div><dt class="text-xs text-slate-500">Mes / año</dt><dd>{ data.Mes } / { data.Ano }</dd></div><div><dt class="text-xs text-slate-500">Autor</dt><dd>{ data.Autor }</dd></div>
+					<div><dt class="text-xs text-slate-500">Institución</dt><dd>{ data.Institucion }</dd></div><div><dt class="text-xs text-slate-500">Fecha de carga</dt><dd>{ data.CreadoEn }</dd></div>
+				</dl>
+			</section>
+			<div id="point-detail-map" class="min-h-72 overflow-hidden rounded-xl border border-slate-300" data-lat={ strconv.FormatFloat(data.Lat, 'f', 7, 64) } data-lng={ strconv.FormatFloat(data.Lng, 'f', 7, 64) }></div>
+		</div>
+		<section class="rounded-xl border border-slate-200 bg-white p-5">
+			<h2 class="text-lg font-semibold">Avistamientos</h2>
+			<div class="mt-3 overflow-x-auto"><table class="min-w-full text-left text-sm"><thead><tr class="border-b text-xs uppercase text-slate-500"><th class="py-2 pr-4">Fecha</th><th class="py-2 pr-4">Descripción</th><th class="py-2">N.º de taxones</th></tr></thead><tbody>
+				for _, sighting := range data.Avistamientos {
+					<tr class="border-b border-slate-100"><td class="py-2 pr-4">{ sighting.Fecha }</td><td class="py-2 pr-4 whitespace-pre-line">{ sighting.Descripcion }</td><td class="py-2">{ sighting.NroTaxones }</td></tr>
+				}
+				if len(data.Avistamientos) == 0 {
+					<tr><td colspan="3" class="py-4 text-slate-500">Sin avistamientos registrados.</td></tr>
+				}
+			</tbody></table></div>
+			if data.CanAddSighting {
+				<form action={ "/puntos/" + strconv.Itoa(data.ID) + "/editar" } method="post" class="mt-4 grid gap-3 border-t border-slate-200 pt-4 sm:grid-cols-3">
+					<input type="hidden" name="solo_avistamientos" value="1"/>
+					<label class="text-sm font-medium">Fecha<input type="date" name="av_fecha" required class="mt-1 w-full rounded-md border border-slate-300 px-3 py-2"/></label>
+					<label class="text-sm font-medium sm:col-span-2">Descripción<textarea name="av_descripcion" required rows="2" class="mt-1 w-full rounded-md border border-slate-300 px-3 py-2"></textarea></label>
+					<label class="text-sm font-medium">N.º de taxones (opcional)<input type="number" min="0" name="av_nro_taxones" class="mt-1 w-full rounded-md border border-slate-300 px-3 py-2"/></label>
+					<button class="self-end rounded-md bg-emerald-700 px-4 py-2 font-semibold text-white" type="submit">Agregar avistamiento</button>
+				</form>
+			}
+		</section>
+		if data.CanModerate {
+			<section class="rounded-xl border border-amber-200 bg-amber-50 p-5">
+				<h2 class="font-semibold">Moderación</h2>
+				<form action={ "/admin/puntos/" + strconv.Itoa(data.ID) + "/estado" } method="post" onsubmit="if(event.submitter?.value==='RECHAZADO'&&!this.elements.motivo.value.trim()){this.elements.motivo.required=true;this.elements.motivo.reportValidity();return false;}return true;" class="mt-3 flex flex-wrap items-end gap-3">
+					<label class="text-sm font-medium">Motivo de rechazo (obligatorio al rechazar)<input name="motivo" maxlength="255" class="mt-1 rounded-md border border-slate-300 px-3 py-2"/></label>
+					<button name="estado" value="APROBADO" class="rounded-md bg-emerald-700 px-4 py-2 font-semibold text-white" type="submit">Aprobar</button>
+					<button name="estado" value="RECHAZADO" class="rounded-md bg-red-700 px-4 py-2 font-semibold text-white" type="submit">Rechazar</button>
+				</form>
+			</section>
+		}
+		<section class="rounded-xl border border-slate-200 bg-white p-5">
+			<h2 class="text-lg font-semibold">Historial de estados</h2>
+			<ol class="mt-4 space-y-3 border-l-2 border-emerald-200 pl-4">
+				for _, event := range data.Timeline {
+					<li>
+						<p class="font-medium">{ event.Anterior } → { event.Nuevo }</p>
+						<p class="text-sm text-slate-600">{ event.Fecha } · { event.Usuario }</p>
+						if event.Motivo != "" {
+							<p class="mt-1 text-sm">{ event.Motivo }</p>
+						}
+					</li>
+				}
+			</ol>
+		</section>
+	</article>
+	<script>
+		window.addEventListener('DOMContentLoaded', () => {
+			const element = document.getElementById('point-detail-map');
+			if (!element || typeof maplibregl === 'undefined') return;
+			const lat = Number(element.dataset.lat);
+			const lng = Number(element.dataset.lng);
+			const map = new maplibregl.Map({container: element, center: [lng, lat], zoom: 11, interactive: false, style: {version: 8, sources: {'argenmap': {type: 'raster', tiles: ['https://wms.ign.gob.ar/geoserver/gwc/service/tms/1.0.0/capabaseargenmap@EPSG%3A3857@png/{z}/{x}/{y}.png'], tileSize: 256, scheme: 'tms', attribution: 'IGN Argentina - Argenmap'}}, layers: [{id: 'argenmap', type: 'raster', source: 'argenmap'}]}});
+			new maplibregl.Marker({color: '#047857'}).setLngLat([lng, lat]).addTo(map);
+		});
+	</script>
+}
+
+templ PointReportPage(id int, motivo string, message string) {
+	<section class="mx-auto max-w-xl rounded-xl border border-red-200 bg-white p-6 shadow-sm">
+		<a href={ "/puntos/" + strconv.Itoa(id) } class="text-sm text-emerald-700 hover:underline">← Volver al punto</a>
+		<h1 class="mt-3 text-2xl font-bold">Denunciar punto ambiental</h1>
+		<p class="mt-2 text-sm text-slate-600">La denuncia cambiará el estado a DENUNCIADO y el punto dejará de mostrarse en el mapa público.</p>
+		if message != "" {
+			<p class="mt-4 rounded-lg bg-red-50 p-3 text-sm text-red-800" role="alert">{ message }</p>
+		}
+		<form action={ "/puntos/" + strconv.Itoa(id) + "/denunciar" } method="post" class="mt-5 space-y-4">
+			<label class="block text-sm font-medium">Motivo<textarea name="motivo" required maxlength="2000" rows="5" class="mt-1 w-full rounded-md border border-slate-300 px-3 py-2">{ motivo }</textarea></label>
+			<button class="rounded-md bg-red-700 px-4 py-2 font-semibold text-white hover:bg-red-800" type="submit">Confirmar denuncia</button>
+		</form>
+	</section>
+}

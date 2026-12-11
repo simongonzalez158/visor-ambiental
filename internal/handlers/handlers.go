@@ -53,6 +53,17 @@ func (h *Handler) Register(mux *http.ServeMux) {
 
 	mux.Handle("GET /perfil", h.middleware.RequireAuth(http.HandlerFunc(h.profilePage)))
 	mux.Handle("POST /perfil", h.middleware.RequireAuth(http.HandlerFunc(h.updateProfile)))
+	mux.Handle("GET /puntos/nuevo", h.middleware.RequireAuth(http.HandlerFunc(h.newPointPage)))
+	mux.Handle("POST /puntos/nuevo", h.middleware.RequireAuth(http.HandlerFunc(h.createPoint)))
+	mux.Handle("GET /puntos/subcategorias", h.middleware.RequireAuth(http.HandlerFunc(h.pointSubcategories)))
+	mux.Handle("GET /puntos", h.middleware.RequireAuth(http.HandlerFunc(h.pointsList)))
+	mux.Handle("GET /puntos/{id}", http.HandlerFunc(h.pointDetail))
+	mux.Handle("GET /puntos/{id}/editar", h.middleware.RequireAuth(http.HandlerFunc(h.editPointPage)))
+	mux.Handle("POST /puntos/{id}/editar", h.middleware.RequireAuth(http.HandlerFunc(h.updatePoint)))
+	mux.Handle("POST /puntos/{id}/eliminar", h.middleware.RequireAuth(http.HandlerFunc(h.deletePoint)))
+	mux.Handle("GET /puntos/{id}/denunciar", h.middleware.RequireAuth(http.HandlerFunc(h.reportPointPage)))
+	mux.Handle("POST /puntos/{id}/denunciar", h.middleware.RequireAuth(http.HandlerFunc(h.reportPoint)))
+	mux.Handle("POST /admin/puntos/{id}/estado", h.middleware.RequireAuth(h.middleware.RequireAdmin(http.HandlerFunc(h.moderatePoint))))
 	mux.Handle("GET /admin/usuarios", h.middleware.RequireAuth(h.middleware.RequireAdmin(http.HandlerFunc(h.adminUsers))))
 	mux.Handle("POST /admin/usuarios/{id}/estado", h.middleware.RequireAuth(h.middleware.RequireAdmin(http.HandlerFunc(h.updateUser))))
 }
@@ -137,7 +148,8 @@ func (h *Handler) home(w http.ResponseWriter, r *http.Request) {
 	}
 	rows.Close()
 
-	if user, ok := middleware.CurrentUser(r.Context()); ok {
+	if user, ok := middleware.CurrentUser(r.Context()); ok && user.Profile.Estado == "HABILITADO" &&
+		(user.Profile.Rol == "USI" || user.Profile.Rol == "ADM") {
 		data.User = &templates.MapUser{ID: user.Profile.ID}
 	}
 	h.render(w, r, "Mapa ambiental de Salta", templates.MapPage(data))

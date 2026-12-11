@@ -249,18 +249,21 @@ templ MapPage(data MapPageData) {
 					const properties = feature.properties;
 					const id = encodeURIComponent(properties.id);
 					const color = /^#[\da-f]{6}$/i.test(properties.color_hex) ? properties.color_hex : '#10B981';
+					const ecoregionName = properties.ecorregion_nombre || properties.ecorregion || properties.ecoregion || 'Sin especificar';
 					const web = safeWebURL(properties.web);
 					const website = web ? `<a class="text-emerald-700 underline" href="${escapeHTML(web)}" target="_blank" rel="noopener noreferrer">Abrir sitio web</a>` : '';
-					const altitude = properties.altura !== null && properties.altura !== '' ? `<p><strong>Altura:</strong> ${escapeHTML(properties.altura)} m</p>` : '';
+					const description = properties.descripcion ? `<p class="whitespace-pre-line"><strong>Descripción:</strong> ${escapeHTML(properties.descripcion)}</p>` : '';
+					const altitudeValue = Number(properties.altura);
+					const altitude = Number.isFinite(altitudeValue) && altitudeValue > 0 ? `<p><strong>Altura:</strong> ${escapeHTML(altitudeValue)} m</p>` : '';
 					const source = properties.fuente ? `<p><strong>Fuente:</strong> ${escapeHTML(properties.fuente)}</p>` : '';
-					const reportLink = page.dataset.signedIn === 'true' ? `<a class="font-semibold text-red-700 underline" href="/puntos/${id}/denunciar">Denunciar</a>` : '';
+					const reportLink = page.dataset.signedIn === 'true' && properties.estado === 'APROBADO' ? `<a class="font-semibold text-red-700 underline" href="/puntos/${id}/denunciar">Denunciar</a>` : '';
 					const popup = `
 						<article class="space-y-2 text-sm">
 							<h2 class="pr-5 text-base font-bold">${escapeHTML(properties.titulo)}</h2>
 							<p><span class="rounded-full px-2 py-1 text-xs font-semibold text-white" style="background:${color}">${escapeHTML(properties.categoria_nombre)} · ${escapeHTML(properties.subcategoria_nombre)}</span></p>
-							<p><strong>Ecorregión:</strong> ${escapeHTML(properties.ecoregion_nombre)}</p>
-							<p class="whitespace-pre-line">${escapeHTML(properties.descripcion)}</p>
-							${altitude}${source}${website}
+							<p><strong>Ecorregión:</strong> ${escapeHTML(ecoregionName)}</p>
+							${description}${altitude}${source}
+							${website ? `<p><strong>Web:</strong> ${website}</p>` : ''}
 							<div class="flex gap-3 border-t border-slate-200 pt-2">
 								<a class="font-semibold text-emerald-700 underline" href="/puntos/${id}">Ver detalle</a>
 								${reportLink}

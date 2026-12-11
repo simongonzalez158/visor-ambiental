@@ -29,6 +29,7 @@ templ Layout(nav NavData, title string, content templ.Component) {
 						<a class="hover:text-emerald-700" href="/">Inicio / Mapa</a>
 						if nav.SignedIn {
 							<a class="hover:text-emerald-700" href="/perfil">Mi perfil</a>
+							<a class="hover:text-emerald-700" href="/puntos">Gestión de Puntos</a>
 							if nav.Administrator {
 								<a class="hover:text-emerald-700" href="/admin/usuarios">Usuarios</a>
 							}
