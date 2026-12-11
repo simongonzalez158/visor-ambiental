@@ -4,10 +4,10 @@ El **Visor Ambiental** es una aplicación web para visualizar, registrar y moder
 
 Esta versión constituye una reimplementación moderna del proyecto original (Desafío 14 / Programa ImpaCT.AR — CONICET, INECOA y Secretaría de Ambiente de Salta).
 
-- **Aplicación desplegada:** `[Completar con la URL pública]`
+- **Aplicación desplegada:** `https://visor-ambiental.onrender.com/`
 - **Cuentas de prueba habilitadas:**
-  - **Administrador (`ADM`):** `[email]` / `[contraseña]`
-  - **Usuario estándar (`USI`):** `[email]` / `[contraseña]`
+  - **Administrador (`ADM`):** `admin@demo.com` / `Demo1234!`
+  - **Usuario estándar (`USI`):** `usuario@demo.com` / `Demo1234!`
 
 ## Funcionalidades principales
 
