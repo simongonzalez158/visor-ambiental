@@ -124,16 +124,20 @@ func validatePointForm(data templates.PointFormData, sightings []templates.Point
 			errorsByField["altura"] = "La altura debe ser un número entre -500 y 9000 metros."
 		}
 	}
-	if data.Mes != "" {
+	if strings.TrimSpace(data.Mes) == "" {
+		errorsByField["mes"] = "El mes de relevamiento es obligatorio."
+	} else {
 		month, err := strconv.Atoi(data.Mes)
 		if err != nil || month < 1 || month > 12 {
-			errorsByField["mes"] = "El mes debe estar entre 1 y 12."
+			errorsByField["mes"] = "El mes de relevamiento debe estar entre 1 y 12."
 		}
 	}
-	if data.Ano != "" {
+	if strings.TrimSpace(data.Ano) == "" {
+		errorsByField["ano"] = "El año de relevamiento es obligatorio."
+	} else {
 		year, err := strconv.Atoi(data.Ano)
 		if err != nil || year < 1900 || year > 2200 {
-			errorsByField["ano"] = "El año debe estar entre 1900 y 2200."
+			errorsByField["ano"] = "El año de relevamiento debe estar entre 1900 y 2200."
 		}
 	}
 	if len(data.Web) > 0 {

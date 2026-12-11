@@ -302,7 +302,7 @@ func PointFormPage(data PointFormData) templ.Component {
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 35, "\" placeholder=\"https://\" class=\"mt-1 w-full rounded-md border border-slate-300 px-3 py-2\"></label> <label class=\"text-sm font-medium\">Mes de relevamiento <select name=\"mes\" class=\"mt-1 w-full rounded-md border border-slate-300 px-3 py-2\"><option value=\"\">Sin especificar</option> ")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 35, "\" placeholder=\"https://\" class=\"mt-1 w-full rounded-md border border-slate-300 px-3 py-2\"></label> <label class=\"text-sm font-medium\">Mes de relevamiento <select name=\"mes\" required class=\"mt-1 w-full rounded-md border border-slate-300 px-3 py-2\"><option value=\"\">Seleccioná un mes</option> ")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
@@ -348,14 +348,14 @@ func PointFormPage(data PointFormData) templ.Component {
 				return templ_7745c5c3_Err
 			}
 		}
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 41, "</select></label> <label class=\"text-sm font-medium\">Año de relevamiento <input type=\"number\" name=\"ano\" min=\"1900\" max=\"2200\" value=\"")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 41, "</select></label> <label class=\"text-sm font-medium\">Año de relevamiento <input type=\"number\" name=\"ano\" min=\"1900\" max=\"2200\" required value=\"")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
 		var templ_7745c5c3_Var17 string
 		templ_7745c5c3_Var17, templ_7745c5c3_Err = templruntime.NewAttributeExpression(data.Ano).Resolve(ctx)
 		if templ_7745c5c3_Err != nil {
-			return templ.Error{Err: templ_7745c5c3_Err, FileName: `web/templates/points.templ`, Line: 75, Col: 76}
+			return templ.Error{Err: templ_7745c5c3_Err, FileName: `web/templates/points.templ`, Line: 75, Col: 85}
 		}
 		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ_7745c5c3_Var17)
 		if templ_7745c5c3_Err != nil {

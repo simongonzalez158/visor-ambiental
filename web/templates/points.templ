@@ -64,15 +64,15 @@ templ PointFormPage(data PointFormData) {
 						<input type="url" name="web" value={ data.Web } placeholder="https://" class="mt-1 w-full rounded-md border border-slate-300 px-3 py-2"/>
 					</label>
 					<label class="text-sm font-medium">Mes de relevamiento
-						<select name="mes" class="mt-1 w-full rounded-md border border-slate-300 px-3 py-2">
-							<option value="">Sin especificar</option>
+						<select name="mes" required class="mt-1 w-full rounded-md border border-slate-300 px-3 py-2">
+							<option value="">Seleccioná un mes</option>
 							for month := 1; month <= 12; month++ {
 								<option value={ strconv.Itoa(month) } selected?={ data.Mes == strconv.Itoa(month) }>{ strconv.Itoa(month) }</option>
 							}
 						</select>
 					</label>
 					<label class="text-sm font-medium">Año de relevamiento
-						<input type="number" name="ano" min="1900" max="2200" value={ data.Ano } class="mt-1 w-full rounded-md border border-slate-300 px-3 py-2"/>
+						<input type="number" name="ano" min="1900" max="2200" required value={ data.Ano } class="mt-1 w-full rounded-md border border-slate-300 px-3 py-2"/>
 					</label>
 				</div>
 				<section>

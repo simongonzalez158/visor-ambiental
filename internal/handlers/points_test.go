@@ -89,6 +89,54 @@ func TestValidSightingsRequiresDateAndDescriptionAndAllowsOptionalTaxons(t *test
 	}
 }
 
+func TestValidatePointFormRequiresMonthAndYear(t *testing.T) {
+	valid := templates.PointFormData{
+		Titulo:         "Avistamiento",
+		Descripcion:    "Descripción del relevamiento",
+		TipoGeo:        "Punto",
+		CategoriaID:    1,
+		SubcategoriaID: 1,
+		Lat:            "-24.79",
+		Lng:            "-65.41",
+		Mes:            "3",
+		Ano:            "2025",
+	}
+
+	tests := []struct {
+		name      string
+		mes       string
+		ano       string
+		wantMes   string
+		wantAno   string
+	}{
+		{name: "valid month and year", mes: "3", ano: "2025"},
+		{name: "empty month", mes: "", ano: "2025", wantMes: "El mes de relevamiento es obligatorio."},
+		{name: "empty year", mes: "3", ano: "", wantAno: "El año de relevamiento es obligatorio."},
+		{name: "month below range", mes: "0", ano: "2025", wantMes: "El mes de relevamiento debe estar entre 1 y 12."},
+		{name: "month above range", mes: "13", ano: "2025", wantMes: "El mes de relevamiento debe estar entre 1 y 12."},
+		{name: "month is not numeric", mes: "marzo", ano: "2025", wantMes: "El mes de relevamiento debe estar entre 1 y 12."},
+		{name: "year below range", mes: "3", ano: "1899", wantAno: "El año de relevamiento debe estar entre 1900 y 2200."},
+		{name: "year above range", mes: "3", ano: "2201", wantAno: "El año de relevamiento debe estar entre 1900 y 2200."},
+		{name: "year is not numeric", mes: "3", ano: "veinte", wantAno: "El año de relevamiento debe estar entre 1900 y 2200."},
+	}
+
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			data := valid
+			data.Mes = test.mes
+			data.Ano = test.ano
+
+			errorsByField := validatePointForm(data, nil)
+			if got := errorsByField["mes"]; got != test.wantMes {
+				t.Errorf("mes error = %q, want %q", got, test.wantMes)
+			}
+			if got := errorsByField["ano"]; got != test.wantAno {
+				t.Errorf("ano error = %q, want %q", got, test.wantAno)
+			}
+		})
+	}
+}
+
 type fakePointBoundary struct {
 	inside bool
 	query  string

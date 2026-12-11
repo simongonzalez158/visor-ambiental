@@ -65,6 +65,16 @@ func TestPointListSubcategoryFilterIsDependentOnCategory(t *testing.T) {
 	}
 }
 
+func TestPointFormRequiresMonthAndYear(t *testing.T) {
+	html := renderHTML(t, PointFormPage(PointFormData{}))
+	if !strings.Contains(html, `name="mes" required`) {
+		t.Error("month field does not have the required attribute")
+	}
+	if !strings.Contains(html, `name="ano" min="1900" max="2200" required`) {
+		t.Error("year field does not have the required attribute")
+	}
+}
+
 func TestPointFormMapLoadsSaltaAndEcoregionOverlays(t *testing.T) {
 	html := renderHTML(t, PointFormPage(PointFormData{}))
 	for _, expected := range []string{
